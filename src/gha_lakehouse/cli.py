@@ -13,6 +13,11 @@ app = typer.Typer(
 )
 
 
+from gha_lakehouse.ingest.cli import app as ingest_app  # noqa: E402
+
+app.add_typer(ingest_app, name="ingest")
+
+
 @app.callback()
 def main() -> None:
     """Root callback so subcommand groups can be attached in later phases."""
