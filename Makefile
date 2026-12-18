@@ -38,12 +38,12 @@ setup: ## Local (non-Docker) install: uv sync + pre-commit hooks
 	$(UV) run pre-commit install
 
 lint: ## Ruff lint + format check
-	$(RUN) ruff check src tests
-	$(RUN) ruff format --check src tests
+	$(RUN) ruff check src tests scripts
+	$(RUN) ruff format --check src tests scripts
 
 fmt: ## Auto-format Python
-	$(RUN) ruff check --fix src tests
-	$(RUN) ruff format src tests
+	$(RUN) ruff check --fix src tests scripts
+	$(RUN) ruff format src tests scripts
 
 typecheck: ## mypy strict on src/
 	$(RUN) mypy

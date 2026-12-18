@@ -42,8 +42,8 @@ jobs:
 
       - name: ruff
         run: |
-          uv run ruff check src tests
-          uv run ruff format --check src tests
+          uv run ruff check src tests scripts
+          uv run ruff format --check src tests scripts
 
       - name: mypy
         run: uv run mypy
