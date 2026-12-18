@@ -34,7 +34,8 @@ def test_delta_write_read_merge_time_travel(spark: SparkSession, tmp_path: Path)
         .whenNotMatchedInsertAll()
         .execute()
     )
-    # Running the same MERGE again is a no-op (idempotency).
+    # Running the same MERGE again is a no-op (idempotency). Observed with delta-spark 4.5.0:
+    # a MERGE that changes no rows commits no new table version at all.
     (
         target.alias("t")
         .merge(batch.alias("s"), "t.event_id = s.event_id")
@@ -50,4 +51,4 @@ def test_delta_write_read_merge_time_travel(spark: SparkSession, tmp_path: Path)
 
     assert spark.read.format("delta").option("versionAsOf", 0).load(path).count() == 2
     history = target.history().select("version", "operation").orderBy("version").collect()
-    assert [r.operation for r in history] == ["WRITE", "MERGE", "MERGE"]
+    assert [r.operation for r in history] == ["WRITE", "MERGE"]
