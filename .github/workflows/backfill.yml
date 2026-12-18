@@ -1,0 +1,100 @@
+name: backfill
+
+# Manual, resumable backfill: one matrix job per day, polite to the source (max 3 days at once).
+# Re-running the same range skips done hours (manifest), so a failed or cancelled run just resumes.
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: "First day, YYYY-MM-DD (inclusive)"
+        required: true
+      end:
+        description: "Last day, YYYY-MM-DD (exclusive)"
+        required: true
+      sample_pct:
+        description: "Repo-hash sample percent (1-100)"
+        required: true
+        default: "5"
+      event_types:
+        description: "Comma-separated allowlist; 'all' for every type"
+        required: true
+        default: "PushEvent,PullRequestEvent,IssuesEvent,WatchEvent,ForkEvent,IssueCommentEvent,ReleaseEvent,CreateEvent"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backfill
+  cancel-in-progress: false
+
+env:
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+  GHA_CATALOG: ${{ vars.GHA_CATALOG || 'gha_prod' }}
+  GHA_LANDING: volume
+  GHA_EVENT_TYPES: ${{ inputs.event_types == 'all' && '' || inputs.event_types }}
+  USER_AGENT: "gha-lakehouse/0.1 (+https://github.com/${{ github.repository }})"
+
+jobs:
+  days:
+    runs-on: ubuntu-24.04
+    outputs:
+      days: ${{ steps.days.outputs.days }}
+    steps:
+      - id: days
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import datetime as d, json, os
+          s = d.date.fromisoformat(os.environ["START"]); e = d.date.fromisoformat(os.environ["END"])
+          if not s < e or (e - s).days > 120:
+              raise SystemExit("need start < end and at most 120 days")
+          print("days=" + json.dumps([str(s + d.timedelta(i)) for i in range((e - s).days)]))
+          PY
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+
+  ingest-day:
+    needs: days
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: prod
+    strategy:
+      fail-fast: false
+      max-parallel: 3
+      matrix:
+        day: ${{ fromJson(needs.days.outputs.days) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.11.6"
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen --no-default-groups
+      - name: ingest ${{ matrix.day }}
+        run: |
+          next=$(date -u -d "${{ matrix.day }} + 1 day" +%F)
+          uv run gha ingest range --start "${{ matrix.day }}" --end "$next" --sample-pct "${{ inputs.sample_pct }}"
+
+  summary:
+    needs: ingest-day
+    if: always()
+    runs-on: ubuntu-24.04
+    environment: prod
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.11.6"
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen --no-default-groups
+      - name: status
+        run: |
+          {
+            echo '### Backfill status ${{ inputs.start }} -> ${{ inputs.end }}'
+            echo '```'
+            uv run gha ingest status --start "${{ inputs.start }}" --end "${{ inputs.end }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,45 @@
+name: ingest-hourly
+
+# GH Archive publishes hour H at about H+1:05 UTC (Last-Modified, docs/sizing.md), so run at :20 and
+# (re)check the last 3 completed hours: late or briefly missing hours are picked up next time.
+on:
+  schedule:
+    - cron: "20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ingest
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    # Uses Databricks secrets: never runs for pull requests (only schedule / manual dispatch).
+    # Off until the repo variable INGEST_HOURLY_ENABLED=true is set (after Databricks is configured).
+    # Note: the live feed is incomplete since autumn 2026 (docs/sizing.md), so hourly data is kept
+    # for freshness/ops demos only; the analytical window is the backfill (ADR-0002).
+    if: vars.INGEST_HOURLY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: prod
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+      GHA_CATALOG: ${{ vars.GHA_CATALOG || 'gha_prod' }}
+      GHA_SAMPLE_RATE: ${{ vars.GHA_SAMPLE_RATE || '5' }}
+      GHA_EVENT_TYPES: ${{ vars.GHA_EVENT_TYPES || 'PushEvent,PullRequestEvent,IssuesEvent,WatchEvent,ForkEvent,IssueCommentEvent,ReleaseEvent,CreateEvent' }}
+      GHA_LANDING: volume
+      USER_AGENT: "gha-lakehouse/0.1 (+https://github.com/${{ github.repository }})"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: "0.11.6"
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen --no-default-groups
+      - name: ingest last 3 completed hours
+        run: uv run gha ingest recent --n 3
+      # TODO(Phase 7): trigger the gha_daily job after upload (`databricks bundle run gha_daily -t prod`).
