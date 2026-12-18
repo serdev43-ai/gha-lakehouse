@@ -81,7 +81,7 @@ def range_(
 @app.command()
 def recent(
     n: Annotated[int, typer.Option(help="How many completed hours to (re)check")] = 3,
-    delay_minutes: Annotated[int, typer.Option(help="Publication delay to wait for")] = 60,
+    delay_minutes: Annotated[int, typer.Option(help="Publication delay to wait for")] = 15,
     sample_pct: SamplePct = None,
     target: Target = None,
 ) -> None:
@@ -164,3 +164,33 @@ def measure_files(hours: Annotated[list[str], typer.Argument(help="Hour keys")])
         parse_hour_key(h)
     res = run_measure_files(hours, get_settings().user_agent)
     typer.echo(json.dumps([asdict(r) for r in res], indent=2))
+
+
+@app.command("size-series")
+def size_series(
+    start: Annotated[str, typer.Option(help="YYYY-MM-DD (inclusive)")],
+    end: Annotated[str, typer.Option(help="YYYY-MM-DD (exclusive)")],
+    hour_of_day: Annotated[int, typer.Option(help="UTC hour sampled each day")] = 15,
+    every_days: Annotated[int, typer.Option()] = 1,
+) -> None:
+    """HEAD one fixed hour per day and print `hour MB` lines (completeness over time)."""
+    from gha_lakehouse.ingest.sizing import run_size_series
+    from gha_lakehouse.ops.config import get_settings
+
+    picked = [h for h in hours_between(start, end) if h.endswith(f"-{hour_of_day}")][::every_days]
+    for h, size in run_size_series(picked, get_settings().user_agent).items():
+        typer.echo(f"{h}\t{'missing' if size is None else f'{size / 1e6:.1f}'}")
+
+
+@app.command("payload-keys")
+def payload_keys_cmd(
+    hour: Annotated[str, typer.Argument(help="Hour key")],
+    per_type: Annotated[int, typer.Option()] = 300,
+) -> None:
+    """Count payload keys per event type in one hour (schema-drift evidence)."""
+    from gha_lakehouse.ingest.sizing import payload_keys
+    from gha_lakehouse.ops.config import get_settings
+
+    parse_hour_key(hour)
+    types = ("PullRequestEvent", "PushEvent", "IssuesEvent", "WatchEvent", "ForkEvent")
+    typer.echo(json.dumps(payload_keys(hour, get_settings().user_agent, types, per_type), indent=2))

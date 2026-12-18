@@ -11,8 +11,10 @@ import random
 import statistics
 import tempfile
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import BinaryIO, cast
 
 import orjson
 
@@ -103,3 +105,87 @@ def run_head_sizes(hours: list[str], sample: int, seed: int, user_agent: str) ->
 
 def run_measure_files(hours: list[str], user_agent: str) -> list[FileMeasure]:
     return asyncio.run(measure_files(hours, user_agent))
+
+
+async def size_series(
+    hours: list[str], user_agent: str, concurrency: int = 4
+) -> dict[str, int | None]:
+    """Content-Length for each given hour (None = 404). Used to find completeness changes."""
+    sem = asyncio.Semaphore(concurrency)
+    out: dict[str, int | None] = {}
+    async with make_client(user_agent) as client:
+
+        async def one(hour: str) -> None:
+            async with sem:
+                resp = await client.head(url_for(hour))
+            if resp.status_code == 404:
+                out[hour] = None
+                return
+            resp.raise_for_status()
+            out[hour] = int(resp.headers["Content-Length"])
+
+        await asyncio.gather(*(one(h) for h in hours))
+    return dict(sorted(out.items()))
+
+
+def run_size_series(hours: list[str], user_agent: str) -> dict[str, int | None]:
+    return asyncio.run(size_series(hours, user_agent))
+
+
+def payload_keys(
+    hour: str, user_agent: str, event_types: tuple[str, ...], per_type: int = 300
+) -> dict[str, dict[str, int]]:
+    """Stream one hour and count payload keys (and pull_request keys, PR actions) per event type.
+
+    Reads only until `per_type` events of every requested type were seen (or the file ends).
+    """
+    import gzip as _gzip
+
+    import httpx
+
+    seen: dict[str, Counter[str]] = {t: Counter() for t in event_types}
+    counts: Counter[str] = Counter()
+    with (
+        httpx.stream(
+            "GET", url_for(hour), headers={"User-Agent": user_agent}, timeout=60.0
+        ) as resp,
+    ):
+        resp.raise_for_status()
+        stream = cast(BinaryIO, _IterReader(resp.iter_bytes(1 << 16)))
+        with _gzip.GzipFile(mode="rb", fileobj=stream) as fh:
+            for raw in fh:
+                event = orjson.loads(raw)
+                etype = event.get("type")
+                if etype not in seen or counts[etype] >= per_type:
+                    if all(counts[t] >= per_type for t in event_types):
+                        break
+                    continue
+                counts[etype] += 1
+                payload = event.get("payload") or {}
+                for key in payload:
+                    seen[etype][f"payload.{key}"] += 1
+                if etype == "PullRequestEvent":
+                    seen[etype][f"action={payload.get('action')}"] += 1
+                    for key in payload.get("pull_request") or {}:
+                        seen[etype][f"pull_request.{key}"] += 1
+    return {t: {"_events": counts[t], **dict(sorted(c.items()))} for t, c in seen.items()}
+
+
+class _IterReader:
+    """Minimal file-like adapter over an iterator of byte chunks (for streaming gunzip)."""
+
+    def __init__(self, chunks: Iterator[bytes]) -> None:
+        self._chunks = chunks
+        self._buf = b""
+
+    def read(self, size: int = -1) -> bytes:
+        while size < 0 or len(self._buf) < size:
+            try:
+                self._buf += next(self._chunks)
+            except StopIteration:
+                break
+        if size < 0:
+            data, self._buf = self._buf, b""
+        else:
+            data, self._buf = self._buf[:size], self._buf[size:]
+        return data
