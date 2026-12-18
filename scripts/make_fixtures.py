@@ -9,12 +9,13 @@ Keeps the real *shape* of each event type (keys, nesting, types) and real struct
 (event type, action, timestamps, numbers, refs), but replaces every identifier that points at a
 person or a repository: ids, logins, names, urls, emails, avatars, free text (titles, bodies,
 commit messages). Bot logins ending in `[bot]` keep their suffix so bot rules can be tested.
-Mapping is deterministic within one run, so the same actor/repo keeps the same synthetic id.
+Synthetic ids are hashes of the originals: stable across runs and files (no accidental collisions).
 """
 
 from __future__ import annotations
 
 import gzip
+import hashlib
 import sys
 from collections import Counter
 from typing import Any
@@ -50,19 +51,20 @@ ID_KEYS = {"id", "push_id", "repository_id", "number", "node_id"}
 
 
 class Anonymiser:
-    def __init__(self) -> None:
-        self.actors: dict[Any, int] = {}
-        self.repos: dict[Any, int] = {}
-        self.other: dict[Any, int] = {}
+    # Hash-based ids: stable across runs and files, so two fixtures never collide by accident.
+    @staticmethod
+    def _h(kind: str, key: Any, base: int) -> int:
+        digest = hashlib.sha1(f"{kind}:{key!r}".encode(), usedforsecurity=False).hexdigest()
+        return base + int(digest[:8], 16) % 9_000_000
 
     def actor(self, key: Any) -> int:
-        return self.actors.setdefault(key, 1000 + len(self.actors))
+        return self._h("actor", key, 1_000_000)
 
     def repo(self, key: Any) -> int:
-        return self.repos.setdefault(key, 50000 + len(self.repos))
+        return self._h("repo", key, 50_000_000)
 
     def generic(self, key: Any) -> int:
-        return self.other.setdefault(key, 900000 + len(self.other))
+        return self._h("id", key, 900_000_000)
 
     def login(self, login: str) -> str:
         if login.endswith("[bot]"):
