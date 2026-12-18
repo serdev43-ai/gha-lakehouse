@@ -2,7 +2,7 @@
 
 GitHub public event history from [GH Archive](https://www.gharchive.org/) is ingested into a medallion lakehouse on **Databricks Free Edition** (Unity Catalog, Delta Lake, Auto Loader, Lakeflow). There it becomes a star schema that answers concrete questions about open-source projects. Everything runs at **$0**.
 
-> **Status:** Phase 1 of 9 (scaffolding, CI, platform probes). Numbers marked **X** are not measured yet. Every number in this README comes from a command in this repo.
+> **Status:** Phase 2 of 9 (ingestion). Local parts are done, and the Databricks parts are waiting for a workspace. Numbers marked **X** are not measured yet. Every number in this README comes from a command in this repo.
 
 ## Who uses this data and why
 
@@ -17,6 +17,14 @@ GitHub public event history from [GH Archive](https://www.gharchive.org/) is ing
 | Q5 | Which languages and ecosystems are growing? | `mart_language_trends` |
 | Q6 | Which popular repos have a dangerous bus factor? | `mart_bus_factor` |
 | Q7 | How much of the activity is bots? | `mart_bot_share` |
+
+## What the data looks like (measured)
+
+GH Archive changed a lot in 2025–2026 ([docs/sizing.md](docs/sizing.md)):
+- **Oct 2025: payload trimming.** Hour files shrank from ~90 MB to ~37 MB, but the event count stayed in the same range. `PushEvent` lost its commit list, and `PullRequestEvent` lost `merged_at`/`created_at`/author. A new `merged` action appeared.
+- **Autumn 2026: incomplete feed.** November 2026 hours have ~4.5k events and no `PushEvent` at all.
+
+So the analytical window is **2025-12-01 → 2026-03-01** (complete feed, one stable schema), with a deterministic **5 % repo-hash sample**. That is ~14 M events out of ~320 M ([ADR-0002](docs/adr/0002-sampling-strategy.md)).
 
 ## Architecture
 
@@ -40,8 +48,8 @@ Where ingestion runs (inside Databricks or in GitHub Actions) is decided from a 
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Scaffolding, CI, Docker dev image, Free Edition probes | in progress |
-| 2 | Ingestion: downloader, sampling, manifest, Volume upload, backfill | not started |
+| 1 | Scaffolding, CI, Docker dev image, Free Edition probes | done locally (tests green in Docker); probe waits for a workspace |
+| 2 | Ingestion: downloader, sampling, manifest, Volume upload, backfill | code + tests + real local run done; Volume upload waits for a workspace |
 | 3 | Unity Catalog layout and bronze (Auto Loader) | not started |
 | 4 | Silver: typed tables, MERGE dedup, bots, CDF | not started |
 | 5 | Gold star schema, CDF incremental build | not started |
@@ -65,6 +73,14 @@ Without Docker you can use local `uv` (Spark tests need Java 17 and are skipped 
 ```bash
 make setup
 make test-unit
+```
+
+Ingest real hours locally (no Databricks needed, writes to `data/landing/`):
+
+```bash
+uv run gha ingest range --start 2026-01-14-14 --end 2026-01-14-17 --sample-pct 5   # done=3
+uv run gha ingest range --start 2026-01-14-14 --end 2026-01-14-17 --sample-pct 5   # skipped=3 (idempotent)
+uv run gha ingest status --start 2026-01-14 --end 2026-01-15
 ```
 
 The Databricks steps need a Free Edition workspace and a PAT in `.env`. See `.env.example`.

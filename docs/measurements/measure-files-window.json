@@ -1,0 +1,69 @@
+[
+  {
+    "hour": "2026-01-14-15",
+    "compressed_bytes": 36711516,
+    "uncompressed_bytes": 194317567,
+    "lines": 145914,
+    "types": {
+      "PushEvent": 102440,
+      "CreateEvent": 11932,
+      "PullRequestEvent": 8949,
+      "IssueCommentEvent": 4413,
+      "DeleteEvent": 4370,
+      "IssuesEvent": 3136,
+      "PullRequestReviewCommentEvent": 3033,
+      "WatchEvent": 2939,
+      "PullRequestReviewEvent": 2868,
+      "ForkEvent": 685,
+      "ReleaseEvent": 575,
+      "MemberEvent": 280,
+      "CommitCommentEvent": 90,
+      "GollumEvent": 85,
+      "PublicEvent": 76,
+      "DiscussionEvent": 43
+    }
+  },
+  {
+    "hour": "2026-11-18-15",
+    "compressed_bytes": 4213675,
+    "uncompressed_bytes": 21087262,
+    "lines": 4500,
+    "types": {
+      "PullRequestEvent": 1914,
+      "IssuesEvent": 905,
+      "PullRequestReviewEvent": 615,
+      "IssueCommentEvent": 462,
+      "ReleaseEvent": 259,
+      "WatchEvent": 232,
+      "ForkEvent": 49,
+      "MemberEvent": 34,
+      "PublicEvent": 12,
+      "CommitCommentEvent": 10,
+      "GollumEvent": 6,
+      "DiscussionEvent": 2
+    }
+  },
+  {
+    "hour": "2025-07-16-15",
+    "compressed_bytes": 90745570,
+    "uncompressed_bytes": 684947077,
+    "lines": 163230,
+    "types": {
+      "PushEvent": 97143,
+      "CreateEvent": 20262,
+      "PullRequestEvent": 12564,
+      "IssueCommentEvent": 8044,
+      "WatchEvent": 5429,
+      "PullRequestReviewEvent": 5154,
+      "DeleteEvent": 3956,
+      "PullRequestReviewCommentEvent": 3847,
+      "IssuesEvent": 3076,
+      "ForkEvent": 1468,
+      "ReleaseEvent": 906,
+      "PublicEvent": 660,
+      "MemberEvent": 415,
+      "CommitCommentEvent": 163,
+      "GollumEvent": 143
+    }
+  }
+]
