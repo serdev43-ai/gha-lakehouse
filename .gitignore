@@ -1,0 +1,44 @@
+# secrets
+.env
+.env.*
+!.env.example
+.databricks/
+*.pem
+
+# data
+data/
+*.json.gz
+*.gz
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage
+coverage.xml
+junit.xml
+htmlcov/
+dist/
+build/
+
+# spark / delta local state
+spark-warehouse/
+metastore_db/
+derby.log
+spark-events/
+
+# terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# site
+site/node_modules/
+site/dist/
+
+.DS_Store
+.idea/
+.vscode/

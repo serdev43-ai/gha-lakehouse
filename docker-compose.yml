@@ -1,0 +1,23 @@
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: docker/dev.Dockerfile
+    image: gha-lakehouse-dev:latest
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      # Keep the Linux venv out of the host tree (the host may have its own .venv).
+      - venv:/opt/venv
+      # Delta/Spark jars resolved by configure_spark_with_delta_pip are cached across runs.
+      - ivy-cache:/root/.ivy2
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - PYSPARK_PYTHON=/opt/venv/bin/python
+    command: ["sh", "-c", "uv sync --frozen && sleep infinity"]
+
+volumes:
+  venv:
+  ivy-cache:
