@@ -1,0 +1,15 @@
+# Bots that act from ordinary user accounts (no "[bot]" suffix), so the suffix rule misses them.
+# Sources: the accounts' own GitHub profiles / docs of the tools (Renovate, Dependabot preview,
+# Greenkeeper, Snyk, ImgBot, AllContributors, Codecov, Travis CI, CircleCI). Keep it short.
+login,tool
+dependabot-preview,Dependabot (legacy account)
+renovate-bot,Renovate
+greenkeeperio-bot,Greenkeeper
+snyk-bot,Snyk
+imgbot,ImgBot
+allcontributors,All Contributors
+codecov-io,Codecov
+codecov-commenter,Codecov
+travis-ci,Travis CI
+circleci,CircleCI
+github-actions,GitHub Actions (display login)
