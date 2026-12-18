@@ -7,15 +7,16 @@ import json
 import typer
 
 from gha_lakehouse import __version__
+from gha_lakehouse.ingest.cli import app as ingest_app
+from gha_lakehouse.local_cli import app as local_app
 
 app = typer.Typer(
     help="gha-lakehouse: GH Archive -> Databricks medallion lakehouse.", no_args_is_help=True
 )
 
 
-from gha_lakehouse.ingest.cli import app as ingest_app  # noqa: E402
-
 app.add_typer(ingest_app, name="ingest")
+app.add_typer(local_app, name="local")
 
 
 @app.callback()
