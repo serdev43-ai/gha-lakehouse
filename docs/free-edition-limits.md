@@ -1,0 +1,33 @@
+# Databricks Free Edition: verified limits
+
+Each row records what the docs say and what we observed when we tried it. **"Tried"** is filled only from a real run, and the raw JSON reports live in [`docs/probes/`](probes/), produced by `make probe`.
+
+Primary source: [Free Edition limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations). The page header says it was last updated on 2026-11-16, and we read it on 2026-12-18.
+
+| Feature | Documented? (2026-12-18) | Tried? | Result | Date | Link |
+|---|---|---|---|---|---|
+| Compute type | Serverless only. No custom compute configurations | not yet | TODO (probe `runtime`) | | [limits][lim] |
+| SQL warehouse | One warehouse, 2X-Small max | not yet | | | [limits][lim] |
+| Concurrent job tasks | Max 5 per account | not yet | | | [limits][lim] |
+| Lakeflow pipelines | One active pipeline per pipeline type | not yet | | | [limits][lim] |
+| Daily compute quota | "Fair usage policy". Over quota, compute shuts down for the rest of the day (in extreme cases, the rest of the month). No numeric quota published. Data is kept | not yet | | | [limits][lim] |
+| Outbound internet | Restricted to "a limited set of trusted domains". The domain list is not published. data.gharchive.org and pypi.org are not mentioned | not yet | TODO (probes `requests_*`, `curl_head`, `pypi_simple`, `pip_download`, `github_api`) | | [limits][lim] |
+| Read an https URL with Spark | Not documented | not yet | TODO (probe `spark_read_url`, expected to fail) | | |
+| Workspaces / metastores | One workspace and one metastore per account | not yet | | | [limits][lim] |
+| CREATE CATALOG | Not mentioned | not yet | TODO (probe `unity_catalog`) | | |
+| Volumes | Not mentioned | not yet | TODO (probe `unity_catalog`) | | |
+| Custom workspace storage locations | Not supported | n/a | | | [limits][lim] |
+| Account console / account-level APIs | Not available | not yet | Service principals, OAuth M2M and workload identity federation are probably unavailable. To test in Phase 7 | | [limits][lim] |
+| Authentication | Email OTP, Google or Microsoft sign-in. No SSO/SCIM | n/a | | | [limits][lim] |
+| Languages | R and Scala not supported (Python/SQL not listed explicitly) | not yet | | | [limits][lim] |
+| Databricks Apps | Max 3 per account. Auto-stop 24 h after start/update/redeploy | not planned | | | [limits][lim] |
+| AI/BI dashboards | Not mentioned | not yet | To test in Phase 9 | | |
+| File-arrival triggers | Not mentioned | not yet | To test in Phase 7 | | |
+| SQL alerts | Not mentioned | not yet | To test in Phase 8 | | |
+| System tables (`system.billing.usage`, `system.lakeflow.*`, `system.access.table_lineage`) | Not mentioned | not yet | To test in Phases 2, 7 and 8 | | |
+| Commercial use | Non-commercial use only | n/a | Portfolio project only | | [limits][lim] |
+| SLA / support | None | n/a | | | [limits][lim] |
+
+The limitations page also links to a separate "Serverless compute limitations" page, which we have not reviewed yet. That review is a TODO for Phase 3, when the Auto Loader, Spark confs and the RDD API matter.
+
+[lim]: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
