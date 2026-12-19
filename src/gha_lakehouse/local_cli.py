@@ -46,6 +46,23 @@ def silver(lake: Lake = "data/lake") -> None:
 
 
 @app.command()
+def gold(
+    lake: Lake = "data/lake",
+    mode: Annotated[str, typer.Option(help="incremental (CDF) or full")] = "incremental",
+    start: Annotated[str, typer.Option(help="Window start, inclusive")] = "2025-12-01",
+    end: Annotated[str, typer.Option(help="Window end, exclusive")] = "2026-03-01",
+    sample_pct: Annotated[int, typer.Option(help="Sample the data was ingested with")] = 5,
+) -> None:
+    """silver.* -> gold dims, facts and marts."""
+    from gha_lakehouse.gold.job import run_gold
+    from gha_lakehouse.gold.marts import MartConfig
+
+    spark, layout = _setup(lake)
+    path = run_gold(spark, layout, MartConfig(start, end, sample_pct=sample_pct), mode=mode)
+    typer.echo(f"gold: {path}")
+
+
+@app.command()
 def counts(lake: Lake = "data/lake") -> None:
     """Row counts of every local table."""
     from pathlib import Path
