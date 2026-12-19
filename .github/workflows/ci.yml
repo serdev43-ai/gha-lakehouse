@@ -51,6 +51,10 @@ jobs:
       - name: pytest (unit + local Delta integration)
         run: uv run pytest -m "not live" --cov --cov-report=term --cov-report=xml --junitxml=junit.xml
 
+      - name: annotate failed tests
+        if: failure()
+        run: test -f junit.xml && python3 scripts/junit_annotations.py junit.xml
+
       - name: upload test reports
         if: always()
         uses: actions/upload-artifact@v7
