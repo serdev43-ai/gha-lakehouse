@@ -1,6 +1,6 @@
 # Data model
 
-Layers: landing files → **bronze** (raw lines) → **silver** (typed, deduplicated, CDF on) → **gold** (star schema, Phase 5). This page covers bronze and silver. Numbers come from `gha local counts` on the local lake (see "Measured").
+Layers: landing files → **bronze** (raw lines) → **silver** (typed, deduplicated, CDF on) → **gold** (star schema, Phase 5). This page covers bronze, silver and gold. Numbers come from `gha local counts` on the local lake (see "Measured").
 
 ## Bronze
 
@@ -58,6 +58,43 @@ Every per-type table also carries `created_at`, `event_date`, `repo_id` and `act
 - `fanout_daily`: more than 100 distinct repos by one actor in one day.
 
 The behaviour rules are evaluated per micro-batch (≤ 24 hour files), so a day split across batches can under-count `fanout_daily`. The thresholds are configurable and have not been tuned on data yet. All human metrics in gold exclude `actors.is_bot`.
+
+## Gold
+
+Design and metric definitions: [ADR-0005](adr/0005-gold-modeling.md). Built by `gha local gold` (`--mode incremental` by default, or `full`).
+
+| Table | Grain | Answers |
+|---|---|---|
+| `dim_date` | date (analysis window) | |
+| `dim_event_type` | event_type | |
+| `dim_actor` | actor_id (SCD1, sticky `is_bot`) | |
+| `dim_repo` | repo_sk = (repo_id, valid_from), SCD2 on rename; `primary_language` + `language_source` | |
+| `fct_repo_daily_activity` | repo_id × event_date: pushes, PRs opened/merged, issues opened/closed, stars, forks, releases, events, human/bot events, unique human actors | Q2 |
+| `fct_pull_request` | repo_id × pr_number: opened/merged/closed at, author, `is_left_censored`, `time_to_merge_hours` | Q3 |
+| `fct_contributor_monthly` | actor_id × repo_id × month (humans; push / PR opened / issue opened) | Q4 |
+| `mart_trending_repos` | repo_id × as_of_date: stars 7d vs previous 7d, velocity, growth, z-score, rank | Q1 |
+| `mart_pr_time_to_merge` | scope (repo / language) × key × week: n, median and p90 hours | Q3 |
+| `mart_contributor_cohorts` | scope (global / top-20 repos) × cohort_month × months_since_first | Q4 |
+| `mart_language_trends` | language × week: human events, scaled by 100 / sample %, share, week-over-week change | Q5 |
+| `mart_bus_factor` | repo_id × as_of_date (Sundays + last day): bus factor, top share | Q6 |
+| `mart_bot_share` | scope (repo / global) × week: bot events / events | Q7 |
+| `ops.cdf_checkpoints` | source_table: last silver version reflected in gold | |
+
+**Measured: incremental equals full on real data.**
+- Setup: on 2026-12-19 a fourth real hour (2026-01-14-17, 6 273 rows after sampling) was added to the 3 hours above and run through `gha ingest hour` → `gha local bronze` → `gha local silver` → `gha local gold`.
+- Then the whole gold was rebuilt from silver into a side schema and compared table by table with `exceptAll` both ways: **0 differing rows in all 13 tables**.
+- Timings, from the dev container on a laptop (`gold.done` log line):
+
+| Run | Path | Duration |
+|---|---|---:|
+| first run, 3 hours of silver | full | 46.2 s |
+| rerun, no silver change | noop | 4.8 s |
+| after the 4th hour | incremental (1 date, 1 month) | 20.6 s |
+
+Gold after 4 hours: 10 810 repo-days, 1 692 PRs (645 merged, 870 left-censored, 114 with time to merge), 10 036 actors, 10 827 repo versions.
+- Bot events: 5 460 of 25 702, i.e. 21 %.
+- Bus factor: 1 for 798 of the 847 qualifying repo-days.
+- Language: 10 806 of 10 810 repos have no language (see ADR-0005 for the enrichment plan).
 
 ## Schema drift log
 
