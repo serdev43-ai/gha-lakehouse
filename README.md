@@ -1,5 +1,7 @@
 # gha-lakehouse: an open-source ecosystem lakehouse on Databricks
 
+[![ci](https://github.com/serdev43-ai/gha-lakehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/serdev43-ai/gha-lakehouse/actions/workflows/ci.yml)
+
 GitHub public event history from [GH Archive](https://www.gharchive.org/) is ingested into a medallion lakehouse on **Databricks Free Edition** (Unity Catalog, Delta Lake, Auto Loader, Lakeflow). There it becomes a star schema that answers concrete questions about open-source projects. Everything runs at **$0**.
 
 > **Status:** Phases 1–4 are done locally: ingestion, bronze and silver on delta-spark, tested on real hours. The Databricks parts are waiting for a workspace. Numbers marked **X** are not measured yet. Every number in this README comes from a command in this repo.
@@ -48,7 +50,7 @@ Where ingestion runs (inside Databricks or in GitHub Actions) is decided from a 
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Scaffolding, CI, Docker dev image, Free Edition probes | done locally (tests green in Docker); probe waits for a workspace |
+| 1 | Scaffolding, CI, Docker dev image, Free Edition probes | done: tests green in Docker and in GitHub Actions; the probe waits for a workspace |
 | 2 | Ingestion: downloader, sampling, manifest, Volume upload, backfill | code + tests + real local run done; Volume upload waits for a workspace |
 | 3 | Unity Catalog layout and bronze (Auto Loader) | local twin done (file source, same schema); Auto Loader + UC wait for a workspace |
 | 4 | Silver: typed tables, MERGE dedup, bots, CDF | done locally: 3 real hours, idempotent rerun proven, 98 % coverage ([data model](docs/data-model.md)) |
