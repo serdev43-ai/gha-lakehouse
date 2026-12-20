@@ -25,9 +25,14 @@ Primary source: [Free Edition limitations](https://docs.databricks.com/aws/en/ge
 | File-arrival triggers | Not mentioned | not yet | To test in Phase 7 | | |
 | SQL alerts | Not mentioned | not yet | To test in Phase 8 | | |
 | System tables (`system.billing.usage`, `system.lakeflow.*`, `system.access.table_lineage`) | Not mentioned | not yet | To test in Phases 2, 7 and 8 | | |
+| Serverless environment versions (jobs) | Versions 1-6; 6 (2026-09-03) is the newest, Python 3.12.3 ([release notes][env], updated 2026-12-09) | not yet | Bundle pins `environment_version: "6"` | | [env][env] |
+| `databricks bundle validate` without a workspace | Not applicable (CLI behaviour) | yes (CLI 1.32.0, no credentials, dummy host) | Fails: "cannot configure default credentials". Needs real auth, so CI validates offline against `databricks bundle schema` (ADR-0007) | 2026-12-20 | |
+| Bundle deploy of schemas/volumes, `CREATE CATALOG` via SDK | Not mentioned | not yet | To test with `make deploy-dev` (ADR-0007) | | |
+| Job queueing, `{{job.run_id}}` in wheel parameters | Not mentioned | not yet | To test with `make run-daily-dev` (ADR-0008) | | |
 | Commercial use | Non-commercial use only | n/a | Portfolio project only | | [limits][lim] |
 | SLA / support | None | n/a | | | [limits][lim] |
 
 The limitations page also links to a separate "Serverless compute limitations" page, which we have not reviewed yet. That review is a TODO for Phase 3, when the Auto Loader, Spark confs and the RDD API matter.
 
 [lim]: https://docs.databricks.com/aws/en/getting-started/free-edition-limitations
+[env]: https://docs.databricks.com/aws/en/release-notes/serverless/environment-version/

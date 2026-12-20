@@ -4,7 +4,7 @@
 
 GitHub public event history from [GH Archive](https://www.gharchive.org/) is ingested into a medallion lakehouse on **Databricks Free Edition** (Unity Catalog, Delta Lake, Auto Loader, Lakeflow). There it becomes a star schema that answers concrete questions about open-source projects. Everything runs at **$0**.
 
-> **Status:** Phases 1–6 are done locally: ingestion, bronze, silver, gold (star schema, marts for Q1–Q7, CDF-incremental build) and data quality (contracts, reconciliations, gating) on delta-spark, tested on real hours. The Databricks parts are waiting for a workspace. Numbers marked **X** are not measured yet. Every number in this README comes from a command in this repo.
+> **Status:** Phases 1–6 are done locally, and Phase 7 (bundle + CD) is written and validated offline: ingestion, bronze, silver, gold (star schema, marts for Q1–Q7, CDF-incremental build) and data quality (contracts, reconciliations, gating) on delta-spark, tested on real hours. The Databricks parts are waiting for a workspace. Numbers marked **X** are not measured yet. Every number in this README comes from a command in this repo.
 
 ## Who uses this data and why
 
@@ -56,7 +56,7 @@ Where ingestion runs (inside Databricks or in GitHub Actions) is decided from a 
 | 4 | Silver: typed tables, MERGE dedup, bots, CDF | done locally: 3 real hours, idempotent rerun proven, 98 % coverage ([data model](docs/data-model.md)) |
 | 5 | Gold star schema, CDF incremental build | done locally: incremental = full on 4 real hours (0 differing rows in 13 tables), language enrichment pending ([ADR-0005](docs/adr/0005-gold-modeling.md)) |
 | 6 | Data quality: contracts, checks, gating | done locally: 68 checks across 3 layers pass on 4 real hours; a duplicate stops the chain ([data quality](docs/data-quality.md), [runbook](docs/runbook.md)); Lakeflow expectations wait for ADR-0003 |
-| 7 | Asset Bundles (dev/prod) and GitHub Actions CD | not started |
+| 7 | Asset Bundles (dev/prod) and GitHub Actions CD | written: bundle with 3 jobs + schemas/volumes, deploy workflow, ADR-0007/0008; validated offline against the CLI schema. Deploy and runs wait for a workspace |
 | 8 | Benchmarks, observability, failure drills | not started |
 | 9 | AI/BI dashboard, static site, final docs | not started |
 
@@ -98,6 +98,15 @@ docker compose exec dev uv run gha local counts
 ```
 
 The Databricks steps need a Free Edition workspace and a PAT in `.env`. See `.env.example`.
+
+```bash
+make bundle-check                  # offline: bundle YAML vs `databricks bundle schema`, DAG vs code
+make deploy-dev                    # gha ensure-catalog --name gha_dev, then databricks bundle deploy -t dev
+make run-daily-dev                 # bundle run gha_daily -t dev
+make run-backfill START=2025-12-01 END=2025-12-08
+```
+
+CI/CD: `.github/workflows/deploy.yml` deploys `dev` on every push to `main`, and `prod` on a `v*` tag or a manual run, after the `prod` Environment's reviewer approves (ADR-0007). It stays off until the repo variable `DEPLOY_ENABLED=true` is set.
 
 ## Tech choices
 
