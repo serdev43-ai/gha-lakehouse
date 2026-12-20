@@ -70,15 +70,30 @@ backfill: ## Backfill START=YYYY-MM-DD END=YYYY-MM-DD (Phase 2)
 	@echo "backfill: not implemented yet (Phase 2)"; exit 1
 
 ## ---------- Databricks ----------
-.PHONY: bundle-validate deploy-dev deploy-prod probe
-bundle-validate: ## databricks bundle validate (Phase 7)
+.PHONY: bundle-validate bundle-check catalog deploy-dev deploy-prod run-daily-dev run-backfill probe
+TARGET ?= dev
+bundle-validate: ## databricks bundle validate -t $(TARGET) (needs DATABRICKS_HOST/TOKEN)
 	databricks bundle validate -t $(TARGET)
 
-deploy-dev: ## Deploy the bundle to dev (Phase 7)
+bundle-check: ## Offline: bundle YAML vs `databricks bundle schema` + DAG vs code (no workspace)
+	$(RUN) pytest tests/unit/test_bundle.py -q
+
+catalog: ## Create the catalog of TARGET (gha_$(TARGET)) if missing
+	$(RUN) gha ensure-catalog --name gha_$(TARGET)
+
+deploy-dev: catalog ## Deploy the bundle to dev
 	databricks bundle deploy -t dev
 
-deploy-prod: ## Deploy the bundle to prod (Phase 7; normally via GitHub Actions with approval)
+deploy-prod: ## Deploy the bundle to prod (normally GitHub Actions with approval)
+	$(MAKE) catalog TARGET=prod
 	databricks bundle deploy -t prod
+
+run-daily-dev: ## Run gha_daily in dev and wait
+	databricks bundle run gha_daily -t dev
+
+run-backfill: ## Run gha_backfill in dev for START= END= (YYYY-MM-DD, end exclusive)
+	@test -n "$(START)" -a -n "$(END)" || (echo "usage: make run-backfill START=2025-12-01 END=2025-12-08" && exit 1)
+	databricks bundle run gha_backfill -t dev --params start=$(START),end=$(END)
 
 probe: ## Import and run the direct-download probe notebook on serverless (Phase 1)
 	$(RUN) gha probe

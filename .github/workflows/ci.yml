@@ -32,6 +32,11 @@ jobs:
           enable-cache: true
           cache-dependency-glob: uv.lock
 
+      # Bundle schema for the offline bundle validation test (tests/unit/test_bundle.py)
+      - uses: databricks/setup-cli@d6159e42bf2213e1392ee66089e8cb402dd61764 # v1.32.0
+        with:
+          version: 1.32.0
+
       # Delta jars are resolved from Maven by configure_spark_with_delta_pip on first use.
       - uses: actions/cache@v6
         with:
