@@ -4,7 +4,7 @@
 
 GitHub public event history from [GH Archive](https://www.gharchive.org/) is ingested into a medallion lakehouse on **Databricks Free Edition** (Unity Catalog, Delta Lake, Auto Loader, Lakeflow). There it becomes a star schema that answers concrete questions about open-source projects. Everything runs at **$0**.
 
-> **Status:** Phases 1–5 are done locally: ingestion, bronze, silver and gold (star schema, marts for Q1–Q7, CDF-incremental build) on delta-spark, tested on real hours. The Databricks parts are waiting for a workspace. Numbers marked **X** are not measured yet. Every number in this README comes from a command in this repo.
+> **Status:** Phases 1–6 are done locally: ingestion, bronze, silver, gold (star schema, marts for Q1–Q7, CDF-incremental build) and data quality (contracts, reconciliations, gating) on delta-spark, tested on real hours. The Databricks parts are waiting for a workspace. Numbers marked **X** are not measured yet. Every number in this README comes from a command in this repo.
 
 ## Who uses this data and why
 
@@ -55,7 +55,7 @@ Where ingestion runs (inside Databricks or in GitHub Actions) is decided from a 
 | 3 | Unity Catalog layout and bronze (Auto Loader) | local twin done (file source, same schema); Auto Loader + UC wait for a workspace |
 | 4 | Silver: typed tables, MERGE dedup, bots, CDF | done locally: 3 real hours, idempotent rerun proven, 98 % coverage ([data model](docs/data-model.md)) |
 | 5 | Gold star schema, CDF incremental build | done locally: incremental = full on 4 real hours (0 differing rows in 13 tables), language enrichment pending ([ADR-0005](docs/adr/0005-gold-modeling.md)) |
-| 6 | Data quality: contracts, checks, gating | not started |
+| 6 | Data quality: contracts, checks, gating | done locally: 68 checks across 3 layers pass on 4 real hours; a duplicate stops the chain ([data quality](docs/data-quality.md), [runbook](docs/runbook.md)); Lakeflow expectations wait for ADR-0003 |
 | 7 | Asset Bundles (dev/prod) and GitHub Actions CD | not started |
 | 8 | Benchmarks, observability, failure drills | not started |
 | 9 | AI/BI dashboard, static site, final docs | not started |
@@ -92,6 +92,8 @@ make up
 docker compose exec dev uv run gha local bronze    # landing -> bronze.gha_events
 docker compose exec dev uv run gha local silver    # bronze -> silver.* (MERGE, CDF)
 docker compose exec dev uv run gha local gold      # silver -> gold dims, facts, marts (CDF incremental)
+docker compose exec dev uv run gha local dq        # checks -> ops.dq_results, exit 1 on a blocking failure
+docker compose exec dev uv run gha local pipeline  # bronze -> dq -> silver -> dq -> gold -> dq
 docker compose exec dev uv run gha local counts
 ```
 
