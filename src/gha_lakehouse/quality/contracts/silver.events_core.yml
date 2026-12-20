@@ -1,0 +1,26 @@
+table: silver.events_core
+owner: oss-data-platform
+grain: one row per GitHub event (event_id)
+primary_key: [event_id]
+freshness: {expr: created_at, max_age_hours: 3, severity: warn}
+columns:
+  - {name: event_id, type: bigint, nullable: false}
+  - name: event_type
+    type: string
+    nullable: false
+    accepted_values: [CreateEvent, ForkEvent, IssueCommentEvent, IssuesEvent, PullRequestEvent,
+                      PushEvent, ReleaseEvent, WatchEvent]
+    accepted_severity: warn  # the allowlist is a sampling choice (ADR-0002), not a hard rule
+  - {name: created_at, type: timestamp, nullable: false}
+  - {name: event_date, type: date, nullable: false}
+  - {name: actor_id, type: bigint}
+  - {name: actor_login, type: string}
+  - {name: repo_id, type: bigint, nullable: false}
+  - {name: repo_name, type: string}
+  - {name: org_id, type: bigint}
+  - {name: is_bot, type: boolean, nullable: false}
+  - name: bot_reason
+    type: string
+    accepted_values: [suffix_bot, known_list]
+  - {name: _source_hour, type: string, nullable: false}
+  - {name: _ingested_at, type: timestamp, nullable: false}

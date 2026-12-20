@@ -1,0 +1,16 @@
+table: gold.fct_pull_request
+owner: oss-program-office
+grain: one row per pull request (repo_id, pr_number), accumulating snapshot
+primary_key: [repo_id, pr_number]
+columns:
+  - {name: repo_id, type: bigint, nullable: false}
+  - {name: pr_number, type: bigint, nullable: false}
+  - {name: pr_id, type: bigint}
+  - {name: opened_at, type: timestamp}
+  - {name: merged_at, type: timestamp}
+  - {name: closed_at, type: timestamp}
+  - {name: is_merged, type: boolean, nullable: false}
+  - {name: author_id, type: bigint}
+  - {name: is_left_censored, type: boolean, nullable: false}
+  - {name: time_to_merge_hours, type: double}
+  - {name: pr_events, type: bigint, nullable: false}

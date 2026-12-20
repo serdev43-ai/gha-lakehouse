@@ -1,0 +1,20 @@
+# Raw GH Archive lines. Types are what Auto Loader / the local reader produce with our schema hints.
+table: bronze.gha_events
+owner: oss-data-platform
+grain: one row per raw JSON line of a landed hour file (no dedup)
+primary_key: []  # bronze keeps duplicates on purpose; dedup happens in silver
+freshness: {expr: "to_timestamp(created_at)", max_age_hours: 3, severity: warn}
+columns:
+  - {name: id, type: string, nullable: false}
+  - {name: type, type: string, nullable: false}
+  - {name: actor, type: "struct<id:bigint,login:string,display_login:string>"}
+  - {name: repo, type: "struct<id:bigint,name:string>", nullable: false}
+  - {name: org, type: "struct<id:bigint,login:string>"}
+  - {name: payload, type: string}
+  - {name: public, type: boolean}
+  - {name: created_at, type: string, nullable: false}
+  - {name: _rescued_data, type: string}
+  - {name: _source_file, type: string, nullable: false}
+  - {name: _file_modification_time, type: timestamp}
+  - {name: _source_hour, type: string, nullable: false}
+  - {name: _ingested_at, type: timestamp, nullable: false}

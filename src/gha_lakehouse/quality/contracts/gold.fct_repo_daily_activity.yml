@@ -1,0 +1,20 @@
+table: gold.fct_repo_daily_activity
+owner: oss-program-office
+grain: one row per repo_id and event_date
+primary_key: [repo_id, event_date]
+freshness: {expr: "cast(event_date AS timestamp)", max_age_hours: 48, severity: warn}
+columns:
+  - {name: repo_id, type: bigint, nullable: false}
+  - {name: event_date, type: date, nullable: false}
+  - {name: pushes, type: bigint, nullable: false}
+  - {name: prs_opened, type: bigint, nullable: false}
+  - {name: prs_merged, type: bigint, nullable: false}
+  - {name: issues_opened, type: bigint, nullable: false}
+  - {name: issues_closed, type: bigint, nullable: false}
+  - {name: stars, type: bigint, nullable: false}
+  - {name: forks, type: bigint, nullable: false}
+  - {name: releases, type: bigint, nullable: false}
+  - {name: events, type: bigint, nullable: false}
+  - {name: human_events, type: bigint, nullable: false}
+  - {name: bot_events, type: bigint, nullable: false}
+  - {name: unique_human_actors, type: bigint, nullable: false}

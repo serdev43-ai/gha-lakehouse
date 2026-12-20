@@ -1,0 +1,33 @@
+table: silver.pull_request_events
+owner: oss-data-platform
+grain: one row per PullRequestEvent (event_id)
+primary_key: [event_id]
+columns:
+  - {name: event_id, type: bigint, nullable: false}
+  - {name: created_at, type: timestamp, nullable: false}
+  - {name: event_date, type: date, nullable: false}
+  - {name: repo_id, type: bigint, nullable: false}
+  - {name: actor_id, type: bigint}
+  - name: action
+    type: string
+    nullable: false
+    # GitHub webhook actions; post-trim feeds add merged/labeled/assigned (ADR-0004)
+    accepted_values: [opened, closed, reopened, merged, edited, synchronize, labeled, unlabeled,
+                      assigned, unassigned, review_requested, review_request_removed,
+                      ready_for_review, converted_to_draft, locked, unlocked, milestoned,
+                      demilestoned, auto_merge_enabled, auto_merge_disabled, enqueued, dequeued]
+    accepted_severity: warn
+  - {name: pr_number, type: bigint, nullable: false}
+  - {name: pr_id, type: bigint}
+  - {name: merged, type: boolean}
+  - {name: merged_at, type: timestamp}
+  - {name: pr_created_at, type: timestamp}
+  - {name: pr_closed_at, type: timestamp}
+  - {name: author_id, type: bigint}
+  - {name: base_ref, type: string}
+  - {name: head_ref, type: string}
+  - {name: base_repo_language, type: string}
+  - {name: additions, type: bigint}
+  - {name: deletions, type: bigint}
+  - {name: changed_files, type: bigint}
+  - {name: payload_shape, type: string, nullable: false, accepted_values: [full, trimmed]}
