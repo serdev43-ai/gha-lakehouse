@@ -19,6 +19,7 @@ dependencies = [
 
 [project.scripts]
 gha = "gha_lakehouse.cli:app"
+gha-task = "gha_lakehouse.tasks:app"
 
 [dependency-groups]
 # Spark is provided by the Databricks runtime; locally it is a dev/test dependency only.
@@ -37,6 +38,7 @@ dev = [
   "pre-commit==4.7.0",
   "git-cliff==2.14.2",
   "types-pyyaml==6.0.12.20261220",
+  "jsonschema==4.26.0",
 ]
 
 [build-system]

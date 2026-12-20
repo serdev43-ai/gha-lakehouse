@@ -40,6 +40,19 @@ def config() -> None:
         typer.echo(f"{key}={value}")
 
 
+@app.command("ensure-catalog")
+def ensure_catalog_cmd(
+    name: str = typer.Option(..., help="Catalog of the bundle target, e.g. gha_dev"),
+) -> None:
+    """Create the Unity Catalog catalog if it does not exist (run before bundle deploy)."""
+    from databricks.sdk import WorkspaceClient
+
+    from gha_lakehouse.ops.catalog import ensure_catalog
+
+    created = ensure_catalog(WorkspaceClient(), name)
+    typer.echo(f"catalog {name}: {'created' if created else 'exists'}")
+
+
 @app.command()
 def probe(out_dir: str = "docs/probes") -> None:
     """Run the Free Edition direct-download probe on serverless and save its JSON report."""

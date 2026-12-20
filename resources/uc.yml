@@ -1,0 +1,37 @@
+# Unity Catalog objects inside the target catalog (the catalog itself: sql/ddl/00_catalog.sql).
+resources:
+  schemas:
+    landing:
+      catalog_name: ${var.catalog}
+      name: landing
+      comment: GH Archive hour files as landed (raw/, _manifest/, _quarantine/) in a volume
+    bronze:
+      catalog_name: ${var.catalog}
+      name: bronze
+      comment: Raw GH Archive lines, append-only (Auto Loader)
+    silver:
+      catalog_name: ${var.catalog}
+      name: silver
+      comment: Typed, deduplicated events per type; Change Data Feed on
+    gold:
+      catalog_name: ${var.catalog}
+      name: gold
+      comment: Star schema and marts answering Q1-Q7
+    ops:
+      catalog_name: ${var.catalog}
+      name: ops
+      comment: Run logs, data-quality results, CDF checkpoints, streaming checkpoints
+
+  volumes:
+    gharchive:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.landing.name}
+      name: gharchive
+      volume_type: MANAGED
+      comment: Landing zone written by the GitHub Actions downloader (ADR-0001)
+    checkpoints:
+      catalog_name: ${var.catalog}
+      schema_name: ${resources.schemas.ops.name}
+      name: checkpoints
+      volume_type: MANAGED
+      comment: Structured Streaming checkpoints and the Auto Loader schema location

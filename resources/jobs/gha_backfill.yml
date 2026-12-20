@@ -1,0 +1,164 @@
+# Backfill over a date range. Ingestion of the range happens first (backfill.yml in GitHub
+# Actions, ADR-0001); Auto Loader then picks up every new file in one availableNow run, so no
+# per-day for_each fan-out is needed (and Free Edition allows 5 concurrent tasks per account).
+resources:
+  jobs:
+    gha_backfill:
+      name: gha_backfill_${bundle.target}
+      description: Rebuild for [start, end) - gap check, bronze, silver, full gold, DQ against end
+      max_concurrent_runs: 1
+      queue:
+        enabled: true
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
+        no_alert_for_skipped_runs: true
+      timeout_seconds: 21600
+      parameters:
+        - name: start
+          default: ${var.start_date}
+        - name: end
+          default: ${var.end_date}
+      tags:
+        project: gha-lakehouse
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: ${var.environment_version}
+            dependencies:
+              - ../../dist/*.whl
+      tasks:
+        - task_key: ingest_check
+          environment_key: default
+          python_wheel_task:
+            package_name: gha_lakehouse
+            entry_point: gha-task
+            parameters:
+              - "ingest-check"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--run-id"
+              - "{{job.run_id}}"
+              - "--start"
+              - "{{job.parameters.start}}"
+              - "--end"
+              - "{{job.parameters.end}}"
+              - "--fail-on-gaps"
+          max_retries: 0
+          timeout_seconds: 900
+        - task_key: bronze
+          depends_on:
+            - task_key: ingest_check
+          environment_key: default
+          python_wheel_task:
+            package_name: gha_lakehouse
+            entry_point: gha-task
+            parameters:
+              - "bronze"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--run-id"
+              - "{{job.run_id}}"
+          max_retries: 2
+          min_retry_interval_millis: 120000
+          retry_on_timeout: false
+          timeout_seconds: 7200
+        - task_key: dq_bronze
+          depends_on:
+            - task_key: bronze
+          environment_key: default
+          python_wheel_task:
+            package_name: gha_lakehouse
+            entry_point: gha-task
+            parameters:
+              - "dq"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--run-id"
+              - "{{job.run_id}}"
+              - "--layer"
+              - "bronze"
+              - "--reference"
+              - "{{job.parameters.end}}"
+          max_retries: 0
+          timeout_seconds: 1800
+        - task_key: silver
+          depends_on:
+            - task_key: dq_bronze
+          environment_key: default
+          python_wheel_task:
+            package_name: gha_lakehouse
+            entry_point: gha-task
+            parameters:
+              - "silver"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--run-id"
+              - "{{job.run_id}}"
+          max_retries: 2
+          min_retry_interval_millis: 120000
+          retry_on_timeout: false
+          timeout_seconds: 7200
+        - task_key: dq_silver
+          depends_on:
+            - task_key: silver
+          environment_key: default
+          python_wheel_task:
+            package_name: gha_lakehouse
+            entry_point: gha-task
+            parameters:
+              - "dq"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--run-id"
+              - "{{job.run_id}}"
+              - "--layer"
+              - "silver"
+              - "--reference"
+              - "{{job.parameters.end}}"
+          max_retries: 0
+          timeout_seconds: 1800
+        - task_key: gold
+          depends_on:
+            - task_key: dq_silver
+          environment_key: default
+          python_wheel_task:
+            package_name: gha_lakehouse
+            entry_point: gha-task
+            parameters:
+              - "gold"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--run-id"
+              - "{{job.run_id}}"
+              - "--start"
+              - "${var.start_date}"
+              - "--end"
+              - "${var.end_date}"
+              - "--sample-pct"
+              - "${var.sample_pct}"
+              - "--mode"
+              - "full"
+          max_retries: 2
+          min_retry_interval_millis: 120000
+          retry_on_timeout: false
+          timeout_seconds: 7200
+        - task_key: dq_gold
+          depends_on:
+            - task_key: gold
+          environment_key: default
+          python_wheel_task:
+            package_name: gha_lakehouse
+            entry_point: gha-task
+            parameters:
+              - "dq"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--run-id"
+              - "{{job.run_id}}"
+              - "--layer"
+              - "gold"
+              - "--reference"
+              - "{{job.parameters.end}}"
+          max_retries: 0
+          timeout_seconds: 1800
