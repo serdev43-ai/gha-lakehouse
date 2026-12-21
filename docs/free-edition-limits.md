@@ -29,6 +29,9 @@ Primary source: [Free Edition limitations](https://docs.databricks.com/aws/en/ge
 | `databricks bundle validate` without a workspace | Not applicable (CLI behaviour) | yes (CLI 1.32.0, no credentials, dummy host) | Fails: "cannot configure default credentials". Needs real auth, so CI validates offline against `databricks bundle schema` (ADR-0007) | 2026-12-20 | |
 | Bundle deploy of schemas/volumes, `CREATE CATALOG` via SDK | Not mentioned | not yet | To test with `make deploy-dev` (ADR-0007) | | |
 | Job queueing, `{{job.run_id}}` in wheel parameters | Not mentioned | not yet | To test with `make run-daily-dev` (ADR-0008) | | |
+| Predictive optimization on UC managed tables | Not mentioned | not yet | Phase 8 benchmark copies set auto-optimize off; whether PO runs on them (and can be disabled per schema) is to check with `DESCRIBE HISTORY` on the copies (ADR-0006) | | |
+| Query history API metrics (`read_files_count`, `pruned_files_count`, `result_from_cache`) | Not mentioned | not yet | `gha benchmark` reads them per statement; to verify on the 2X-Small warehouse | | |
+| `delta.targetFileSize`, `CLUSTER BY`, `OPTIMIZE ... ZORDER BY` on serverless SQL | Not mentioned | not yet | Needed by `gha benchmark --target-file-mb` (ADR-0006) | | |
 | Commercial use | Non-commercial use only | n/a | Portfolio project only | | [limits][lim] |
 | SLA / support | None | n/a | | | [limits][lim] |
 
