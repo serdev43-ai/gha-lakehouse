@@ -342,6 +342,33 @@ def test_unreadable_changes_fall_back_to_full(
     assert r.bot_events == 3
 
 
+def test_delete_and_restore_on_a_typed_table_reach_gold(
+    spark: SparkSession, layout: Layout
+) -> None:
+    """A change confined to silver.watch_events (no events_core change) is recomputed too."""
+    from gha_lakehouse.gold.job import GoldTarget, build_full, run_gold
+
+    write_silver(spark, layout, batch_one())
+    run_gold(spark, layout, CFG)
+    watch = f"delta.`{layout.table('silver', 'watch_events')}`"
+    stars_before = gold(spark, layout, "fct_repo_daily_activity").agg({"stars": "sum"}).first()[0]
+    assert stars_before > 0
+    version = spark.sql(f"DESCRIBE HISTORY {watch} LIMIT 1").first().version
+
+    spark.sql(f"DELETE FROM {watch}")
+    assert run_gold(spark, layout, CFG) == "incremental"
+    stars = gold(spark, layout, "fct_repo_daily_activity").agg({"stars": "sum"}).first()[0]
+    assert stars == 0
+
+    spark.sql(f"RESTORE TABLE {watch} TO VERSION AS OF {version}")
+    assert run_gold(spark, layout, CFG) == "incremental"
+    build_full(spark, layout, CFG, GoldTarget(layout, schema="gold_full"))
+    for name in GOLD_TABLES:
+        inc, full = gold(spark, layout, name), gold(spark, layout, name, "gold_full")
+        assert inc.exceptAll(full).count() == 0, name
+        assert full.exceptAll(inc).count() == 0, name
+
+
 def test_gold_on_real_fixture_hours(spark: SparkSession, tmp_path: Path) -> None:
     """End to end on the anonymised real hours: totals in gold reconcile with silver."""
     from gha_lakehouse.bronze.job import run_bronze

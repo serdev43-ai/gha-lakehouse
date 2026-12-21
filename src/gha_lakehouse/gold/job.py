@@ -8,7 +8,7 @@ which would double count):
 - dims: small, MERGE from silver every run (dim_repo SCD2 keys are deterministic).
 - marts: full refresh from the gold facts.
 Full mode does the same from scratch; both must produce identical tables
-(tests/integration/test_gold.py, sql/checks/gold_incremental_equivalence.sql).
+(tests/integration/test_gold.py; `compare_with_full`, run by `gha local gold-check`).
 """
 
 from __future__ import annotations
@@ -194,7 +194,14 @@ def build_incremental(
             )
 
         keys: AffectedKeys = affected_keys(
-            ch("events_core"), ch("pull_request_events"), ch("actors"), s["events_core"]
+            ch("events_core"),
+            ch("pull_request_events"),
+            ch("actors"),
+            s["events_core"],
+            [
+                ch(n)
+                for n in ("pull_request_events", "issues_events", "watch_events", "release_events")
+            ],
         )
     except ChangesUnavailableError as exc:
         log.warning("gold.cdf_unavailable_full_rebuild", error=str(exc))
@@ -257,3 +264,22 @@ def run_gold(
         path = build_incremental(spark, layout, cfg)
     log.info("gold.done", path=path, duration_s=round(time.monotonic() - t0, 2))
     return path
+
+
+def compare_with_full(
+    spark: SparkSession, layout: Layout, cfg: MartConfig, schema: str = "gold_check"
+) -> dict[str, tuple[int, int]]:
+    """Rebuild gold from scratch into `schema` and diff it with the live gold, table by table.
+
+    Returns {table: (rows only in live gold, rows only in the rebuild)}; all zeros = equivalent.
+    Used after an incremental run, a RESTORE or a backfill (docs/runbook.md).
+    """
+    from gha_lakehouse.gold.cdf import read_table
+
+    build_full(spark, layout, cfg, GoldTarget(layout, schema=schema))
+    out: dict[str, tuple[int, int]] = {}
+    for name in TABLE_DOCS:
+        live = read_table(spark, layout.table("gold", name))
+        rebuilt = read_table(spark, layout.table(schema, name))
+        out[name] = (live.exceptAll(rebuilt).count(), rebuilt.exceptAll(live).count())
+    return out

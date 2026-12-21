@@ -42,9 +42,9 @@ Free Edition compute is quota-limited, so a gold run must not rescan the whole w
 ### Incremental builds (`gold/job.py`, `gold/cdf.py`)
 - `ops.cdf_checkpoints` stores, per silver table, the last version reflected in gold. It is advanced only after every gold write succeeded.
 - Affected keys come from the change feed:
-  - event dates of inserted `events_core` rows;
+  - event dates of every change (insert, delete, update) in `events_core` and in the typed tables the facts read (PR, issues, watch, release). Until Phase 8 only inserted `events_core` rows counted, so a DELETE or RESTORE confined to one typed table did not reach gold. Failure Drill 5 found this ([runbook](../runbook.md));
   - every date with events of actors whose `is_bot` flipped (`update_postimage`);
-  - `(repo_id, pr_number)` of inserted PR events.
+  - `(repo_id, pr_number)` of changed PR events (any change type).
 - Facts are recomputed **from silver** for those keys, never by adding change rows to existing totals. That keeps reruns idempotent and makes a bot flip correct.
   - Daily and monthly facts: `replaceWhere` on the affected dates or months.
   - `fct_pull_request`: MERGE.

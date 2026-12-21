@@ -7,6 +7,7 @@ version whose changes are reflected in gold. A gold run reads changes in
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING
@@ -121,19 +122,23 @@ def affected_keys(
     pr_changes: DataFrame,
     actor_changes: DataFrame,
     core: DataFrame,
+    typed_changes: Sequence[DataFrame] = (),
 ) -> AffectedKeys:
-    """Dates/months touched by new events, plus dates of actors whose bot flag flipped."""
+    """Dates/months touched by any change, plus dates of actors whose bot flag flipped.
+
+    Every change type counts (insert, delete, update pre/post image): a DELETE or a RESTORE on
+    silver must be recomputed as much as new events. `typed_changes` are the changes of the typed
+    tables the facts read (watch/issues/release/PR events): a change confined to one of them,
+    e.g. a manual DELETE on silver.watch_events, still recomputes its dates (failure Drill 5).
+    """
     from pyspark.sql import functions as F
 
-    new_dates = core_changes.where("_change_type = 'insert'").select("event_date")
+    changed = core_changes.select("event_date")
+    for t in typed_changes:
+        changed = changed.unionByName(t.select("event_date"))
     flipped = actor_changes.where("_change_type = 'update_postimage' AND is_bot").select("actor_id")
     flipped_dates = core.join(flipped, "actor_id").select("event_date")
-    dates = {r[0] for r in new_dates.unionByName(flipped_dates).distinct().collect() if r[0]}
+    dates = {r[0] for r in changed.unionByName(flipped_dates).distinct().collect() if r[0]}
     months = {d.replace(day=1) for d in dates}
-    prs = (
-        pr_changes.where("_change_type = 'insert'")
-        .select("repo_id", F.col("pr_number"))
-        .where("pr_number IS NOT NULL")
-        .distinct()
-    )
+    prs = pr_changes.select("repo_id", F.col("pr_number")).where("pr_number IS NOT NULL").distinct()
     return AffectedKeys(frozenset(dates), frozenset(months), prs)
