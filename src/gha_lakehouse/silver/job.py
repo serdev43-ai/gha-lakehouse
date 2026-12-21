@@ -127,10 +127,18 @@ def _batch_fn(spark: SparkSession, layout: Layout) -> Callable[[DataFrame, int],
     return fn
 
 
-def run_silver(spark: SparkSession, layout: Layout) -> None:
-    """Process all new bronze rows, then stop (availableNow)."""
+def run_silver(
+    spark: SparkSession, layout: Layout, max_files_per_trigger: int | None = None
+) -> None:
+    """Process all new bronze rows, then stop (availableNow).
+
+    max_files_per_trigger bounds one micro-batch (Delta source default: 1000 files); smaller
+    batches keep a large backfill within the memory of a small driver.
+    """
     bronze = layout.table("bronze", "gha_events")
     reader = spark.readStream.format("delta")
+    if max_files_per_trigger:
+        reader = reader.option("maxFilesPerTrigger", int(max_files_per_trigger))
     stream = reader.load(bronze) if layout.lake_root else reader.table(bronze)
     query = (
         stream.writeStream.foreachBatch(_batch_fn(spark, layout))
@@ -139,3 +147,41 @@ def run_silver(spark: SparkSession, layout: Layout) -> None:
         .start()
     )
     query.awaitTermination()
+
+
+def reprocess_hours(spark: SparkSession, layout: Layout, hours: list[str]) -> dict[str, Any]:
+    """Rebuild the silver rows of some source hours from bronze, e.g. after a parsing fix.
+
+    Delete + insert by `_source_hour` (docs/runbook.md, "Reprocess a range"): events_core and
+    quarantine carry the hour; the typed tables are cleared by the event ids of those hours.
+    Then the bronze slice goes through the normal batch code. actors / repo_names only grow and are
+    upserted again. The deletes and inserts are separate commits, so run gold after this (its CDF
+    read sees delete + insert and recomputes the affected dates).
+    """
+    from pyspark.sql import functions as F
+
+    from gha_lakehouse.gold.cdf import read_table, table_exists
+
+    in_hours = F.col("_source_hour").isin(hours)
+    core_t = layout.table("silver", "events_core")
+    ids = read_table(spark, core_t).where(in_hours).select("event_id").localCheckpoint(eager=True)
+    for table in SILVER_EVENT_TYPES.values():
+        target = layout.table("silver", table)
+        if table_exists(spark, target):
+            _delta(spark, target).alias("t").merge(
+                ids.alias("s"), "t.event_id = s.event_id"
+            ).whenMatchedDelete().execute()
+    for table in ("events_core", "quarantine_events"):
+        target = layout.table("silver", table)
+        if table_exists(spark, target):
+            _delta(spark, target).delete(in_hours)
+    bronze = read_table(spark, layout.table("bronze", "gha_events")).where(in_hours)
+    stats = process_silver_batch(spark, bronze, layout, batch_id=-1)
+    log.info("silver.reprocessed", hours=len(hours), rows_in=stats["rows_in"])
+    return stats
+
+
+def _delta(spark: SparkSession, target: str) -> Any:
+    from delta.tables import DeltaTable
+
+    return DeltaTable.forPath(spark, target) if "/" in target else DeltaTable.forName(spark, target)

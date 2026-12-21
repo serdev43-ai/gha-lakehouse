@@ -98,3 +98,13 @@ jobs:
             uv run gha ingest status --start "${{ inputs.start }}" --end "${{ inputs.end }}"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  alert:
+    # A failed job opens (or comments on) a GitHub issue with the run link and failing steps.
+    needs: [days, ingest-day, summary]
+    if: failure()
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    uses: ./.github/workflows/failure-issue.yml

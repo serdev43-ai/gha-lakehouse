@@ -16,8 +16,11 @@ from typing import TYPE_CHECKING, Annotated
 import typer
 
 from gha_lakehouse.ops.layout import Layout
+from gha_lakehouse.ops.run_log import TASK_SCHEMAS, tracked_task
 
 if TYPE_CHECKING:
+    from contextlib import AbstractContextManager
+
     from pyspark.sql import SparkSession
 
 app = typer.Typer(help="Lakeflow Job task entrypoints.", no_args_is_help=True)
@@ -44,6 +47,14 @@ def _session(run_id: str) -> SparkSession:
     configure_logging()
     bind_run(run_id or None)
     return SparkSession.builder.getOrCreate()
+
+
+def _tracked(
+    spark: SparkSession, catalog: str, task: str, run_id: str
+) -> AbstractContextManager[None]:
+    """Log this task run to ops.job_runs (rows/bytes from the Delta commit metrics)."""
+    base = "dq" if task.startswith("dq_") else task
+    return tracked_task(spark, layout_for(catalog), task, run_id, TASK_SCHEMAS[base])
 
 
 def parse_reference(value: str) -> datetime:
@@ -82,17 +93,18 @@ def ingest_check(
         if start and end
         else expected_hours(datetime.now(UTC), lookback_hours, timedelta(minutes=15))
     )
-    status = status_table(LocalSink(Path(landing_root(catalog))), hours)  # /Volumes is a FUSE path
-    now = datetime.now(UTC).replace(tzinfo=None)
-    rows = [(run_id, h, s, now) for h, s in status.items() if s != "done"]
-    if rows:
-        df = spark.createDataFrame(
-            rows, "run_id STRING, hour STRING, status STRING, checked_at TIMESTAMP"
-        )
-        df.write.mode("append").saveAsTable(layout_for(catalog).table("ops", "ingest_gaps"))
-    typer.echo(f"{len(hours) - len(rows)} of {len(hours)} expected hours landed")
-    if rows and fail_on_gaps:
-        raise typer.Exit(1)
+    with _tracked(spark, catalog, "ingest-check", run_id):
+        status = status_table(LocalSink(Path(landing_root(catalog))), hours)  # FUSE path
+        now = datetime.now(UTC).replace(tzinfo=None)
+        rows = [(run_id, h, s, now) for h, s in status.items() if s != "done"]
+        if rows:
+            df = spark.createDataFrame(
+                rows, "run_id STRING, hour STRING, status STRING, checked_at TIMESTAMP"
+            )
+            df.write.mode("append").saveAsTable(layout_for(catalog).table("ops", "ingest_gaps"))
+        typer.echo(f"{len(hours) - len(rows)} of {len(hours)} expected hours landed")
+        if rows and fail_on_gaps:
+            raise typer.Exit(1)
 
 
 @app.command()
@@ -100,7 +112,9 @@ def bronze(catalog: Catalog, run_id: RunId = "") -> None:
     """Auto Loader (availableNow): landing raw/ -> bronze.gha_events."""
     from gha_lakehouse.bronze.job import run_bronze
 
-    run_bronze(_session(run_id), layout_for(catalog), f"{landing_root(catalog)}/raw")
+    spark = _session(run_id)
+    with _tracked(spark, catalog, "bronze", run_id):
+        run_bronze(spark, layout_for(catalog), f"{landing_root(catalog)}/raw")
 
 
 @app.command()
@@ -108,7 +122,9 @@ def silver(catalog: Catalog, run_id: RunId = "") -> None:
     """bronze.gha_events -> silver.* (foreachBatch MERGE, availableNow)."""
     from gha_lakehouse.silver.job import run_silver
 
-    run_silver(_session(run_id), layout_for(catalog))
+    spark = _session(run_id)
+    with _tracked(spark, catalog, "silver", run_id):
+        run_silver(spark, layout_for(catalog))
 
 
 @app.command()
@@ -125,7 +141,9 @@ def gold(
     from gha_lakehouse.gold.marts import MartConfig
 
     cfg = MartConfig(start, end, sample_pct=sample_pct)
-    typer.echo(run_gold(_session(run_id), layout_for(catalog), cfg, mode=mode))
+    spark = _session(run_id)
+    with _tracked(spark, catalog, "gold", run_id):
+        typer.echo(run_gold(spark, layout_for(catalog), cfg, mode=mode))
 
 
 @app.command()
@@ -141,7 +159,9 @@ def dq(
     if layer not in LAYERS:
         raise typer.BadParameter(f"layer must be one of {LAYERS}")
     ctx = DQContext(layout_for(catalog), parse_reference(reference), landing_root(catalog), run_id)
-    run_layer(_session(run_id), layer, ctx)  # raises DQGateError on a blocking failure
+    spark = _session(run_id)
+    with _tracked(spark, catalog, f"dq_{layer}", run_id):
+        run_layer(spark, layer, ctx)  # raises DQGateError on a blocking failure
 
 
 MAINTAINED_SCHEMAS = ("bronze", "silver", "gold", "ops")
@@ -178,6 +198,63 @@ def maintenance(
         for r in spark.sql(f"SHOW TABLES IN {catalog}.{schema}").collect()
         if not r.isTemporary
     ]
-    for stmt in maintenance_statements(tables, retain_hours):
+    with _tracked(spark, catalog, "maintenance", run_id):
+        from gha_lakehouse.ops.table_layout import apply_clustering
+
+        for stmt in apply_clustering(spark, layout_for(catalog)):  # before OPTIMIZE reclusters
+            log.info("maintenance.layout", statement=stmt)
+        for stmt in maintenance_statements(tables, retain_hours):
+            spark.sql(stmt)
+            log.info("maintenance.done", statement=stmt)
+
+
+@app.command()
+def reprocess(catalog: Catalog, start: Start, end: End, run_id: RunId = "") -> None:
+    """Rebuild silver for [start, end) from bronze after a parsing fix; run gold afterwards."""
+    from gha_lakehouse.ingest.hours import hours_between
+    from gha_lakehouse.silver.job import reprocess_hours
+
+    spark = _session(run_id)
+    with _tracked(spark, catalog, "silver", run_id):
+        stats = reprocess_hours(spark, layout_for(catalog), hours_between(start, end))
+    typer.echo(f"reprocessed {stats['rows_in']} bronze rows -> {stats['rows_valid_unique']} events")
+
+
+@app.command("gold-check")
+def gold_check(
+    catalog: Catalog,
+    start: Start,
+    end: End,
+    run_id: RunId = "",
+    sample_pct: Annotated[int, typer.Option(help="Sample the data was ingested with")] = 5,
+) -> None:
+    """Equivalence check: full rebuild into <catalog>.gold_check, diff with gold; fail if any."""
+    from gha_lakehouse.gold.job import compare_with_full
+    from gha_lakehouse.gold.marts import MartConfig
+
+    spark = _session(run_id)
+    cfg = MartConfig(start, end, sample_pct=sample_pct)
+    spark.sql(f"CREATE SCHEMA IF NOT EXISTS {catalog}.gold_check")
+    diffs = compare_with_full(spark, layout_for(catalog), cfg)
+    for name, (a, b) in diffs.items():
+        typer.echo(f"{name:28} only_in_gold={a} only_in_rebuild={b}")
+    if sum(a + b for a, b in diffs.values()):
+        raise typer.Exit(1)
+
+
+@app.command("ops-views")
+def ops_views(
+    catalog: Catalog,
+    run_id: RunId = "",
+    sla_hours: Annotated[int, typer.Option(help="Freshness SLA per layer, hours")] = 26,
+) -> None:
+    """Create ops.job_runs, (re)create ops.v_freshness, apply the clustering policy. Idempotent."""
+    from gha_lakehouse.ops.run_log import ops_view_statements
+    from gha_lakehouse.ops.table_layout import apply_clustering
+
+    spark = _session(run_id)
+    for stmt in ops_view_statements(catalog, sla_hours):
         spark.sql(stmt)
-        log.info("maintenance.done", statement=stmt)
+    for stmt in apply_clustering(spark, layout_for(catalog)):  # ADR-0006
+        typer.echo(stmt)
+    typer.echo(f"ops views ready in {catalog}.ops")

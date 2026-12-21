@@ -67,3 +67,13 @@ jobs:
             databricks bundle summary -t "$TARGET" 2>&1 | sed -E 's#https://[^ ]+#<workspace url>#g'
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
+
+  alert:
+    # A failed job opens (or comments on) a GitHub issue with the run link and failing steps.
+    needs: [deploy]
+    if: failure()
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    uses: ./.github/workflows/failure-issue.yml

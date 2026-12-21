@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
@@ -26,7 +27,7 @@ def local_spark(
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.warehouse.dir", warehouse)
         .config("spark.ui.enabled", "false")
-        .config("spark.driver.memory", "2g")
+        .config("spark.driver.memory", os.environ.get("GHA_SPARK_DRIVER_MEMORY", "2g"))
         .config("spark.databricks.delta.snapshotPartitions", "2")
     )
     session = configure_spark_with_delta_pip(builder).getOrCreate()

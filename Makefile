@@ -59,15 +59,16 @@ test-integration: ## Local Spark + Delta tests (Java 17)
 
 ## ---------- Pipeline ----------
 .PHONY: local-demo ingest backfill
-local-demo: ## bronze -> silver -> gold on 1-2 real hours with delta-spark (Phase 2-5)
-	@echo "local-demo: not implemented yet (arrives with Phases 2-5)"; exit 1
+local-demo: ## 4 real hours (5 % sample) -> bronze -> silver -> gold with DQ gates, local lake
+	$(RUN) gha ingest range --start 2026-01-14-14 --end 2026-01-14-18 --sample-pct 5 --target local
+	$(RUN) gha local pipeline --reference 2026-01-14T18:00:00
 
-ingest: ## Ingest recent hours into the landing Volume (Phase 2)
-	@echo "ingest: not implemented yet (Phase 2)"; exit 1
+ingest: ## Ingest the last 3 completed hours to GHA_LANDING (local dir or the Volume)
+	$(RUN) gha ingest recent --n 3
 
-backfill: ## Backfill START=YYYY-MM-DD END=YYYY-MM-DD (Phase 2)
+backfill: ## Ingest START=YYYY-MM-DD END=YYYY-MM-DD (end exclusive) to GHA_LANDING; resumable
 	@test -n "$(START)" -a -n "$(END)" || (echo "usage: make backfill START=YYYY-MM-DD END=YYYY-MM-DD"; exit 1)
-	@echo "backfill: not implemented yet (Phase 2)"; exit 1
+	$(RUN) gha ingest range --start $(START) --end $(END)
 
 ## ---------- Databricks ----------
 .PHONY: bundle-validate bundle-check catalog deploy-dev deploy-prod run-daily-dev run-backfill probe
@@ -105,3 +106,16 @@ docs: ## List docs and ADRs
 
 changelog: ## Regenerate CHANGELOG.md from conventional commits
 	$(RUN) git-cliff -o CHANGELOG.md
+
+## ---------- Phase 8: benchmark and drills ----------
+.PHONY: benchmark benchmark-local drills
+benchmark: ## Layout benchmark on the SQL warehouse: WAREHOUSE_ID= DATASET= [FILE_MB=]
+	@test -n "$(WAREHOUSE_ID)" -a -n "$(DATASET)" || (echo "usage: make benchmark WAREHOUSE_ID=... DATASET='2026-01-13..14 100%'" && exit 1)
+	$(RUN) gha benchmark --warehouse-id $(WAREHOUSE_ID) --catalog gha_$(TARGET) --dataset "$(DATASET)" $(if $(FILE_MB),--target-file-mb $(FILE_MB),)
+
+benchmark-local: ## Layout benchmark on the local bench lake (data/bench/lake) [FILE_MB=]
+	$(RUN) gha local benchmark --lake data/bench/lake --dataset "$(or $(DATASET),local)" $(if $(FILE_MB),--target-file-mb $(FILE_MB),)
+
+drills: ## Phase 8 failure drills on a throwaway local lake (data/drill), output for the runbook
+	for d in setup missing-hour bad-deploy resume accidental-delete schema-drift; do \
+	  $(RUN) python scripts/failure_drill.py $$d || exit 1; done

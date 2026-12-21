@@ -49,3 +49,13 @@ jobs:
         env:
           BUNDLE_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
         run: databricks bundle run gha_daily -t prod --no-wait
+
+  alert:
+    # A failed job opens (or comments on) a GitHub issue with the run link and failing steps.
+    needs: [ingest]
+    if: failure()
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    uses: ./.github/workflows/failure-issue.yml

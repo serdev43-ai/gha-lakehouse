@@ -1,0 +1,66 @@
+name: failure-issue
+
+# Reusable: called by a final `alert` job of a workflow when one of its jobs failed. Opens one
+# GitHub issue per workflow (label pipeline-failure) with the run link and the failing steps, or
+# comments on the open one, so repeated failures do not spam. $0 alerting (Phase 8).
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  issue:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: read
+    steps:
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const runId = context.runId;
+            const url = `${context.serverUrl}/${owner}/${repo}/actions/runs/${runId}`;
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner, repo, run_id: runId, filter: "latest", per_page: 100,
+            });
+            const failing = [];
+            for (const job of jobs) {
+              if (job.conclusion !== "failure") continue;
+              const steps = (job.steps || []).filter((s) => s.conclusion === "failure");
+              if (steps.length === 0) failing.push(`- ${job.name}`);
+              for (const s of steps) failing.push(`- ${job.name} › ${s.name}`);
+            }
+            const title = `Pipeline failure: ${context.workflow}`;
+            const body = [
+              `Run: ${url}`,
+              `Event: ${context.eventName}, ref ${context.ref}, commit ${context.sha.slice(0, 7)}`,
+              "",
+              "Failing steps:",
+              failing.join("\n") || "- (none reported by the API)",
+              "",
+              "Runbook: docs/runbook.md",
+            ].join("\n");
+            const label = "pipeline-failure";
+            try {
+              await github.rest.issues.createLabel({ owner, repo, name: label, color: "d73a4a" });
+            } catch (e) {
+              if (e.status !== 422) throw e; // 422: the label exists
+            }
+            const open = await github.paginate(github.rest.issues.listForRepo, {
+              owner, repo, state: "open", labels: label, per_page: 100,
+            });
+            const existing = open.find((i) => i.title === title && !i.pull_request);
+            if (existing) {
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: existing.number, body,
+              });
+              core.notice(`commented on #${existing.number}`);
+            } else {
+              const { data } = await github.rest.issues.create({
+                owner, repo, title, body, labels: [label],
+              });
+              core.notice(`opened #${data.number}`);
+            }

@@ -55,12 +55,17 @@ def bronze(landing: Landing = "data/landing", lake: Lake = "data/lake") -> None:
 
 
 @app.command()
-def silver(lake: Lake = "data/lake") -> None:
+def silver(
+    lake: Lake = "data/lake",
+    max_files_per_trigger: Annotated[
+        int | None, typer.Option(help="Bound one micro-batch (bronze files)")
+    ] = None,
+) -> None:
     """bronze.gha_events -> silver.* (MERGE)."""
     from gha_lakehouse.silver.job import run_silver
 
     spark, layout = _setup(lake)
-    run_silver(spark, layout)
+    run_silver(spark, layout, max_files_per_trigger)
 
 
 @app.command()
@@ -120,6 +125,7 @@ def pipeline(
     from gha_lakehouse.bronze.job import run_bronze
     from gha_lakehouse.gold.job import run_gold
     from gha_lakehouse.gold.marts import MartConfig
+    from gha_lakehouse.ops.run_log import TASK_SCHEMAS, tracked_task
     from gha_lakehouse.quality.runner import DQContext, DQGateError, run_layer
     from gha_lakehouse.silver.job import run_silver
 
@@ -135,13 +141,133 @@ def pipeline(
         ("dq gold", lambda: run_layer(spark, "gold", ctx)),
     ]
     for i, (name, step) in enumerate(steps):
+        task = name.replace(" ", "_")
+        schemas = TASK_SCHEMAS["dq" if task.startswith("dq_") else task]
         try:
-            step()
+            with tracked_task(spark, layout, task, run_id, schemas):
+                step()
         except DQGateError as exc:
             skipped = ", ".join(n for n, _ in steps[i + 1 :]) or "nothing"
             typer.echo(f"{name}: FAILED ({exc}); not run: {skipped}", err=True)
             raise typer.Exit(1) from exc
         typer.echo(f"{name}: ok")
+
+
+@app.command()
+def benchmark(
+    lake: Lake = "data/bench/lake",
+    runs: Annotated[
+        int, typer.Option(help="Measured runs per query and variant; 0 = build only")
+    ] = 5,
+    warmup: Annotated[int, typer.Option(help="Unmeasured warm-up runs")] = 1,
+    dataset: Annotated[str, typer.Option(help="Label of the data in the lake")] = "local",
+    sql_dir: Annotated[str, typer.Option(help="Benchmark queries")] = "sql/benchmarks",
+    out_dir: Annotated[str, typer.Option(help="Generated report + chart")] = "docs/benchmarks",
+    build: Annotated[bool, typer.Option(help="(Re)build the variant copies first")] = True,
+    target_file_mb: Annotated[
+        int | None, typer.Option(help="OPTIMIZE target file size; default: Delta's 1 GB")
+    ] = None,
+    variants: Annotated[
+        str, typer.Option(help="Comma-separated subset of baseline,optimize,zorder,liquid")
+    ] = "baseline,optimize,zorder,liquid",
+) -> None:
+    """Layout benchmark on the local lake -> <lake>/ops/benchmark_results + report and chart."""
+    from gha_lakehouse.ops import benchmark as bm
+
+    spark, layout = _setup(lake)
+    tables = bm.BenchTables(
+        source=layout.table("silver", "events_core"),
+        dim_repo=layout.table("gold", "dim_repo"),
+        pr=layout.table("gold", "fct_pull_request"),
+        variant_target=lambda v: layout.table("ops", f"bench_events_{v}"),
+    )
+    ex = bm.SparkExecutor(spark)
+    rows = bm.run_benchmark(
+        ex,
+        tables,
+        bm.load_queries(sql_dir),
+        dataset=dataset,
+        runs=runs,
+        warmup=warmup,
+        build=build,
+        target_file_mb=target_file_mb,
+        variants=[v.strip() for v in variants.split(",") if v.strip()],
+        log=typer.echo,
+    )
+    if not rows:
+        typer.echo("built only (--runs 0): nothing measured")
+        return
+    bm.write_results_spark(spark, rows, layout.table("ops", "benchmark_results"))
+    md, svg = bm.write_report(
+        rows,
+        out_dir,
+        "local-spark" + (f"-{target_file_mb}mb" if target_file_mb else ""),
+        f"Layout benchmark, local Spark ({dataset})",
+    )
+    typer.echo(md.read_text())
+    typer.echo(f"wrote {md} and {svg}")
+
+
+@app.command()
+def freshness(
+    lake: Lake = "data/lake",
+    sla_hours: Annotated[int, typer.Option(help="Freshness SLA per layer, hours")] = 26,
+) -> None:
+    """ops.v_freshness on the local lake: newest event and load per layer vs the SLA."""
+    from gha_lakehouse.ops.run_log import freshness_sql
+
+    spark, layout = _setup(lake)
+    for r in spark.sql(freshness_sql(layout, sla_hours)).collect():
+        typer.echo("  ".join(f"{k}={v}" for k, v in r.asDict().items()))
+
+
+@app.command()
+def runs(lake: Lake = "data/lake", last: int = 20) -> None:
+    """Latest rows of ops.job_runs on the local lake."""
+    spark, layout = _setup(lake)
+    df = spark.read.format("delta").load(layout.table("ops", "job_runs"))
+    for r in df.orderBy(df["started_at"].desc()).limit(last).collect():
+        typer.echo(
+            f"{r.started_at:%Y-%m-%d %H:%M:%S} {r.run_id} {r.task:12} {r.status:9} "
+            f"{r.duration_s:7.1f}s rows={r.rows_written} bytes={r.bytes_written} "
+            f"commits={r.commits} {r.error or ''}"
+        )
+
+
+@app.command()
+def reprocess(
+    lake: Lake = "data/lake",
+    start: Annotated[str, typer.Option(help="First hour key or date (inclusive)")] = "",
+    end: Annotated[str, typer.Option(help="Last hour key or date (exclusive)")] = "",
+) -> None:
+    """Rebuild silver for [start, end) from bronze (delete + insert by source hour)."""
+    from gha_lakehouse.ingest.hours import hours_between
+    from gha_lakehouse.silver.job import reprocess_hours
+
+    spark, layout = _setup(lake)
+    stats = reprocess_hours(spark, layout, hours_between(start, end))
+    typer.echo(f"reprocessed {stats['rows_in']} bronze rows -> {stats['rows_valid_unique']} events")
+
+
+@app.command("gold-check")
+def gold_check(
+    lake: Lake = "data/lake",
+    start: Annotated[str, typer.Option(help="Window start, inclusive")] = "2025-12-01",
+    end: Annotated[str, typer.Option(help="Window end, exclusive")] = "2026-03-01",
+    sample_pct: Annotated[int, typer.Option(help="Sample the data was ingested with")] = 5,
+) -> None:
+    """Equivalence: rebuild gold from scratch side by side and diff every table (exit 1 if any)."""
+    from gha_lakehouse.gold.job import compare_with_full
+    from gha_lakehouse.gold.marts import MartConfig
+
+    spark, layout = _setup(lake)
+    diffs = compare_with_full(spark, layout, MartConfig(start, end, sample_pct=sample_pct))
+    for name, (only_live, only_rebuilt) in diffs.items():
+        typer.echo(f"{name:28} only_in_gold={only_live} only_in_rebuild={only_rebuilt}")
+    bad = sum(a + b for a, b in diffs.values())
+    typer.echo(f"differing rows: {bad}")
+    if bad:
+        raise typer.Exit(1)
 
 
 @app.command()
