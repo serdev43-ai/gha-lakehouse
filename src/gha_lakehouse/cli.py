@@ -65,3 +65,61 @@ def probe(out_dir: str = "docs/probes") -> None:
     bind_run()
     report = run_probe(Path(out_dir))
     typer.echo(json.dumps(report, indent=2, default=str))
+
+
+@app.command()
+def benchmark(
+    warehouse_id: str = typer.Option(..., help="SQL warehouse id (Free Edition: the 2X-Small)"),
+    catalog: str = typer.Option("gha_dev", help="Catalog with silver/gold/ops schemas"),
+    runs: int = typer.Option(5, help="Measured runs per query and variant; 0 = build only"),
+    warmup: int = typer.Option(1, help="Unmeasured warm-up runs"),
+    dataset: str = typer.Option(..., help="Label of the data, e.g. '2026-01-13..14 100%'"),
+    sql_dir: str = typer.Option("sql/benchmarks"),
+    out_dir: str = typer.Option("docs/benchmarks"),
+    build: bool = typer.Option(True, help="(Re)build the variant copies first"),
+    target_file_mb: int | None = typer.Option(None, help="delta.targetFileSize of the copies"),
+    variants: str = typer.Option(
+        "baseline,optimize,zorder,liquid", help="Comma-separated subset of the variants"
+    ),
+) -> None:
+    """Layout benchmark on the SQL warehouse -> ops.benchmark_results + report and chart."""
+    from databricks.sdk import WorkspaceClient
+
+    from gha_lakehouse.ops import benchmark as bm
+    from gha_lakehouse.ops.logging import bind_run, configure_logging
+
+    configure_logging()
+    bind_run()
+    ex = bm.WarehouseExecutor(WorkspaceClient(), warehouse_id)
+    tables = bm.BenchTables(
+        source=f"{catalog}.silver.events_core",
+        dim_repo=f"{catalog}.gold.dim_repo",
+        pr=f"{catalog}.gold.fct_pull_request",
+        variant_target=lambda v: f"{catalog}.ops.bench_events_{v}",
+    )
+    rows = bm.run_benchmark(
+        ex,
+        tables,
+        bm.load_queries(sql_dir),
+        dataset=dataset,
+        runs=runs,
+        warmup=warmup,
+        build=build,
+        target_file_mb=target_file_mb,
+        variants=[v.strip() for v in variants.split(",") if v.strip()],
+        log=typer.echo,
+    )
+    if not rows:
+        typer.echo("built only (--runs 0): nothing measured")
+        return
+    results = f"{catalog}.ops.benchmark_results"
+    ex.execute(bm.results_create_sql(results))
+    ex.execute(bm.results_insert_sql(rows, results))
+    md, svg = bm.write_report(
+        rows,
+        out_dir,
+        "sql-warehouse" + (f"-{target_file_mb}mb" if target_file_mb else ""),
+        f"Layout benchmark, SQL warehouse ({dataset})",
+    )
+    typer.echo(md.read_text())
+    typer.echo(f"wrote {md} and {svg}")

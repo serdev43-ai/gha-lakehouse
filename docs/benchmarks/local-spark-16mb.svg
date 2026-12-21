@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="system-ui, sans-serif" font-size="12" role="img">
+<title>Layout benchmark, local Spark (2026-01-13..14, 100 %, 7.06 M events, 16 MB target files)</title>
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="64" y="22" font-size="14" font-weight="600" fill="#222">Layout benchmark, local Spark (2026-01-13..14, 100 %, 7.06 M events, 16 MB target files)</text>
+<line x1="64" x2="744" y1="324.0" y2="324.0" stroke="#e5e5e5"/><text x="58" y="328.0" text-anchor="end" fill="#555">0</text>
+<line x1="64" x2="744" y1="270.4" y2="270.4" stroke="#e5e5e5"/><text x="58" y="274.4" text-anchor="end" fill="#555">400</text>
+<line x1="64" x2="744" y1="216.8" y2="216.8" stroke="#e5e5e5"/><text x="58" y="220.8" text-anchor="end" fill="#555">800</text>
+<line x1="64" x2="744" y1="163.2" y2="163.2" stroke="#e5e5e5"/><text x="58" y="167.2" text-anchor="end" fill="#555">1,200</text>
+<line x1="64" x2="744" y1="109.6" y2="109.6" stroke="#e5e5e5"/><text x="58" y="113.6" text-anchor="end" fill="#555">1,600</text>
+<line x1="64" x2="744" y1="56.0" y2="56.0" stroke="#e5e5e5"/><text x="58" y="60.0" text-anchor="end" fill="#555">2,000</text>
+<text x="14" y="190" transform="rotate(-90 14 190)" text-anchor="middle" fill="#555">median duration, ms</text>
+<rect x="81.0" y="229.7" width="25.2" height="94.3" fill="#8c8c8c"><title>baseline q_point: median 704 ms, p90 732 ms</title></rect>
+<rect x="108.2" y="175.0" width="25.2" height="149.0" fill="#4e79a7"><title>optimize q_point: median 1,112 ms, p90 1,488 ms</title></rect>
+<rect x="135.4" y="307.0" width="25.2" height="17.0" fill="#f28e2b"><title>zorder q_point: median 127 ms, p90 156 ms</title></rect>
+<rect x="162.6" y="307.1" width="25.2" height="16.9" fill="#59a14f"><title>liquid q_point: median 126 ms, p90 151 ms</title></rect>
+<rect x="189.8" y="287.2" width="25.2" height="36.8" fill="#b07aa1"><title>liquid_date q_point: median 274 ms, p90 355 ms</title></rect>
+<text x="149.0" y="342" text-anchor="middle" fill="#222">q_point</text>
+<rect x="251.0" y="287.8" width="25.2" height="36.2" fill="#8c8c8c"><title>baseline q_range: median 270 ms, p90 281 ms</title></rect>
+<rect x="278.2" y="297.4" width="25.2" height="26.6" fill="#4e79a7"><title>optimize q_range: median 198 ms, p90 227 ms</title></rect>
+<rect x="305.4" y="306.0" width="25.2" height="18.0" fill="#f28e2b"><title>zorder q_range: median 135 ms, p90 176 ms</title></rect>
+<rect x="332.6" y="298.8" width="25.2" height="25.2" fill="#59a14f"><title>liquid q_range: median 188 ms, p90 214 ms</title></rect>
+<rect x="359.8" y="304.4" width="25.2" height="19.6" fill="#b07aa1"><title>liquid_date q_range: median 146 ms, p90 188 ms</title></rect>
+<text x="319.0" y="342" text-anchor="middle" fill="#222">q_range</text>
+<rect x="421.0" y="61.7" width="25.2" height="262.3" fill="#8c8c8c"><title>baseline q_agg: median 1,957 ms, p90 2,044 ms</title></rect>
+<rect x="448.2" y="101.3" width="25.2" height="222.7" fill="#4e79a7"><title>optimize q_agg: median 1,662 ms, p90 1,689 ms</title></rect>
+<rect x="475.4" y="116.4" width="25.2" height="207.6" fill="#f28e2b"><title>zorder q_agg: median 1,549 ms, p90 18,306 ms</title></rect>
+<rect x="502.6" y="111.6" width="25.2" height="212.4" fill="#59a14f"><title>liquid q_agg: median 1,585 ms, p90 3,264 ms</title></rect>
+<rect x="529.8" y="105.0" width="25.2" height="219.0" fill="#b07aa1"><title>liquid_date q_agg: median 1,634 ms, p90 1,762 ms</title></rect>
+<text x="489.0" y="342" text-anchor="middle" fill="#222">q_agg</text>
+<rect x="591.0" y="248.7" width="25.2" height="75.3" fill="#8c8c8c"><title>baseline q_pr: median 562 ms, p90 1,918 ms</title></rect>
+<rect x="618.2" y="285.2" width="25.2" height="38.8" fill="#4e79a7"><title>optimize q_pr: median 289 ms, p90 321 ms</title></rect>
+<rect x="645.4" y="296.0" width="25.2" height="28.0" fill="#f28e2b"><title>zorder q_pr: median 209 ms, p90 267 ms</title></rect>
+<rect x="672.6" y="300.2" width="25.2" height="23.8" fill="#59a14f"><title>liquid q_pr: median 178 ms, p90 208 ms</title></rect>
+<rect x="699.8" y="286.3" width="25.2" height="37.7" fill="#b07aa1"><title>liquid_date q_pr: median 282 ms, p90 305 ms</title></rect>
+<text x="659.0" y="342" text-anchor="middle" fill="#222">q_pr</text>
+<rect x="64" y="358" width="12" height="12" fill="#8c8c8c"/><text x="80" y="368" fill="#222">baseline</text>
+<rect x="174" y="358" width="12" height="12" fill="#4e79a7"/><text x="190" y="368" fill="#222">optimize</text>
+<rect x="284" y="358" width="12" height="12" fill="#f28e2b"/><text x="300" y="368" fill="#222">zorder</text>
+<rect x="394" y="358" width="12" height="12" fill="#59a14f"/><text x="410" y="368" fill="#222">liquid</text>
+<rect x="504" y="358" width="12" height="12" fill="#b07aa1"/><text x="520" y="368" fill="#222">liquid_date</text>
+</svg>

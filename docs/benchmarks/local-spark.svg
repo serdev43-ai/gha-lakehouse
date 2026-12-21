@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" font-family="system-ui, sans-serif" font-size="12" role="img">
+<title>Layout benchmark, local Spark (2026-01-13..14, 100 %, 7.06 M events, Delta default file size)</title>
+<rect width="760" height="380" fill="#ffffff"/>
+<text x="64" y="22" font-size="14" font-weight="600" fill="#222">Layout benchmark, local Spark (2026-01-13..14, 100 %, 7.06 M events, Delta default file size)</text>
+<line x1="64" x2="744" y1="324.0" y2="324.0" stroke="#e5e5e5"/><text x="58" y="328.0" text-anchor="end" fill="#555">0</text>
+<line x1="64" x2="744" y1="270.4" y2="270.4" stroke="#e5e5e5"/><text x="58" y="274.4" text-anchor="end" fill="#555">400</text>
+<line x1="64" x2="744" y1="216.8" y2="216.8" stroke="#e5e5e5"/><text x="58" y="220.8" text-anchor="end" fill="#555">800</text>
+<line x1="64" x2="744" y1="163.2" y2="163.2" stroke="#e5e5e5"/><text x="58" y="167.2" text-anchor="end" fill="#555">1,200</text>
+<line x1="64" x2="744" y1="109.6" y2="109.6" stroke="#e5e5e5"/><text x="58" y="113.6" text-anchor="end" fill="#555">1,600</text>
+<line x1="64" x2="744" y1="56.0" y2="56.0" stroke="#e5e5e5"/><text x="58" y="60.0" text-anchor="end" fill="#555">2,000</text>
+<text x="14" y="190" transform="rotate(-90 14 190)" text-anchor="middle" fill="#555">median duration, ms</text>
+<rect x="81.0" y="228.5" width="32.0" height="95.5" fill="#8c8c8c"><title>baseline q_point: median 713 ms, p90 756 ms</title></rect>
+<rect x="115.0" y="293.6" width="32.0" height="30.4" fill="#4e79a7"><title>optimize q_point: median 226 ms, p90 270 ms</title></rect>
+<rect x="149.0" y="294.5" width="32.0" height="29.5" fill="#f28e2b"><title>zorder q_point: median 220 ms, p90 357 ms</title></rect>
+<rect x="183.0" y="291.7" width="32.0" height="32.3" fill="#59a14f"><title>liquid q_point: median 241 ms, p90 338 ms</title></rect>
+<text x="149.0" y="342" text-anchor="middle" fill="#222">q_point</text>
+<rect x="251.0" y="289.3" width="32.0" height="34.7" fill="#8c8c8c"><title>baseline q_range: median 259 ms, p90 296 ms</title></rect>
+<rect x="285.0" y="298.7" width="32.0" height="25.3" fill="#4e79a7"><title>optimize q_range: median 189 ms, p90 210 ms</title></rect>
+<rect x="319.0" y="302.2" width="32.0" height="21.8" fill="#f28e2b"><title>zorder q_range: median 162 ms, p90 178 ms</title></rect>
+<rect x="353.0" y="305.3" width="32.0" height="18.7" fill="#59a14f"><title>liquid q_range: median 139 ms, p90 157 ms</title></rect>
+<text x="319.0" y="342" text-anchor="middle" fill="#222">q_range</text>
+<rect x="421.0" y="64.4" width="32.0" height="259.6" fill="#8c8c8c"><title>baseline q_agg: median 1,937 ms, p90 2,012 ms</title></rect>
+<rect x="455.0" y="106.8" width="32.0" height="217.2" fill="#4e79a7"><title>optimize q_agg: median 1,621 ms, p90 1,762 ms</title></rect>
+<rect x="489.0" y="92.6" width="32.0" height="231.4" fill="#f28e2b"><title>zorder q_agg: median 1,727 ms, p90 78,843 ms</title></rect>
+<rect x="523.0" y="74.8" width="32.0" height="249.2" fill="#59a14f"><title>liquid q_agg: median 1,860 ms, p90 1,983 ms</title></rect>
+<text x="489.0" y="342" text-anchor="middle" fill="#222">q_agg</text>
+<rect x="591.0" y="259.1" width="32.0" height="64.9" fill="#8c8c8c"><title>baseline q_pr: median 484 ms, p90 686 ms</title></rect>
+<rect x="625.0" y="280.6" width="32.0" height="43.4" fill="#4e79a7"><title>optimize q_pr: median 324 ms, p90 482 ms</title></rect>
+<rect x="659.0" y="288.4" width="32.0" height="35.6" fill="#f28e2b"><title>zorder q_pr: median 266 ms, p90 285 ms</title></rect>
+<rect x="693.0" y="282.3" width="32.0" height="41.7" fill="#59a14f"><title>liquid q_pr: median 311 ms, p90 320 ms</title></rect>
+<text x="659.0" y="342" text-anchor="middle" fill="#222">q_pr</text>
+<rect x="64" y="358" width="12" height="12" fill="#8c8c8c"/><text x="80" y="368" fill="#222">baseline</text>
+<rect x="164" y="358" width="12" height="12" fill="#4e79a7"/><text x="180" y="368" fill="#222">optimize</text>
+<rect x="264" y="358" width="12" height="12" fill="#f28e2b"/><text x="280" y="368" fill="#222">zorder</text>
+<rect x="364" y="358" width="12" height="12" fill="#59a14f"/><text x="380" y="368" fill="#222">liquid</text>
+</svg>
