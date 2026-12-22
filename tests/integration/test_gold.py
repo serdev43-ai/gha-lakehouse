@@ -320,6 +320,29 @@ def test_incremental_equals_full_rebuild(spark: SparkSession, layout: Layout) ->
     assert run_gold(spark, layout, CFG) == "noop"  # nothing changed in silver
 
 
+def test_new_bot_rule_reaches_gold_without_reprocessing(
+    spark: SparkSession, layout: Layout
+) -> None:
+    """Actors loaded under older rules are flagged in place; incremental gold follows the flip."""
+    from gha_lakehouse.gold.job import run_gold
+    from gha_lakehouse.silver.job import reclassify_actors
+
+    write_silver(spark, layout, batch_one())
+    run_gold(spark, layout, CFG)
+    bots = "sum(bot_events)"
+    before = gold(spark, layout, "fct_repo_daily_activity").selectExpr(bots).first()[0]
+    assert reclassify_actors(spark, layout) == 0  # nothing to change: no commit, gold is a no-op
+    assert run_gold(spark, layout, CFG) == "noop"
+
+    actors = f"delta.`{layout.table('silver', 'actors')}`"
+    human = spark.sql(f"SELECT actor_id FROM {actors} WHERE NOT is_bot LIMIT 1").first()[0]
+    spark.sql(f"UPDATE {actors} SET login = 'acme-ci' WHERE actor_id = {human}")
+    assert reclassify_actors(spark, layout) == 1
+    assert run_gold(spark, layout, CFG) == "incremental"
+    after = gold(spark, layout, "fct_repo_daily_activity").selectExpr(bots).first()[0]
+    assert after > before
+
+
 def test_unreadable_changes_fall_back_to_full(
     spark: SparkSession, layout: Layout, monkeypatch: pytest.MonkeyPatch
 ) -> None:

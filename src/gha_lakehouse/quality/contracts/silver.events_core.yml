@@ -21,6 +21,6 @@ columns:
   - {name: is_bot, type: boolean, nullable: false}
   - name: bot_reason
     type: string
-    accepted_values: [suffix_bot, known_list]
+    accepted_values: [suffix_bot, known_list, machine_name]
   - {name: _source_hour, type: string, nullable: false}
   - {name: _ingested_at, type: timestamp, nullable: false}

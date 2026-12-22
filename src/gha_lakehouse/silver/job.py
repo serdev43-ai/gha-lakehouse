@@ -185,3 +185,23 @@ def _delta(spark: SparkSession, target: str) -> Any:
     from delta.tables import DeltaTable
 
     return DeltaTable.forPath(spark, target) if "/" in target else DeltaTable.forName(spark, target)
+
+
+def reclassify_actors(spark: SparkSession, layout: Layout) -> int:
+    """Apply the current login rules to actors loaded under older rules; returns how many flipped.
+
+    The flag is sticky, so this only adds bots. Gold resolves bots through silver.actors and its
+    incremental build recomputes every date of a flipped actor, so no event has to be reprocessed.
+    """
+    from pyspark.sql import functions as F
+
+    from gha_lakehouse.silver.bots import login_bot_reason
+
+    actors = _delta(spark, layout.table("silver", "actors"))
+    reason = login_bot_reason(F.col("login"))
+    missed = ~F.col("is_bot") & reason.isNotNull()
+    n: int = actors.toDF().where(missed).count()
+    if n:
+        actors.update(missed, {"is_bot": F.lit(True), "bot_reason": reason})
+    log.info("silver.reclassify_actors", flipped=n)
+    return n

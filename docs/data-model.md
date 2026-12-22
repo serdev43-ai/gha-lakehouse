@@ -51,13 +51,18 @@ Every per-type table also carries `created_at`, `event_date`, `repo_id` and `act
 - Across batches, the MERGE `WHEN NOT MATCHED INSERT` on `event_id` does the job.
 - Events are immutable, so event tables never UPDATE.
 
-**Bots (rules v1, `silver/bots.py`):**
+**Bots (rules v2, `silver/bots.py`):**
 - `suffix_bot`: the login ends with `[bot]`.
 - `known_list`: the login is in [`seeds/known_bots.csv`](../src/gha_lakehouse/silver/seeds/known_bots.csv).
+- `machine_name` (new in v2): a machine suffix after a separator (`-bot`, `-robot`, `-ci`, `-jenkins`, `-automation`, `-svc`, with an optional number), or a CamelCase `Bot` ending. A plain "...bot" ending is not enough, because it also matches surnames such as Talbot.
 - `rate_hourly`: more than 500 events by one actor in one hour.
 - `fanout_daily`: more than 100 distinct repos by one actor in one day.
 
 The behaviour rules are evaluated per micro-batch (≤ 24 hour files), so a day split across batches can under-count `fanout_daily`. The thresholds are configurable and have not been tuned on data yet. All human metrics in gold exclude `actors.is_bot`.
+
+**Why v2.** On the full days 2026-01-13..14, rules v1 left 21 of the 100 busiest low-bus-factor repos led by an automation account, for example the test bot of Homebrew. The v2 rules and 17 more known accounts flagged 2 361 actors, and the bot share of events went from 30.9 % to 31.7 %.
+
+After a rule change, `gha local reclassify-bots` (`gha-task reclassify-bots` on Databricks) flags the actors already loaded. The next incremental gold run recomputes every date they were active, so no event is reprocessed. The flag is sticky: removing a rule does not unflag anyone.
 
 ## Gold
 
@@ -125,7 +130,7 @@ Hours 2026-01-14-14 … 2026-01-14-16. Commands: `gha ingest range ... --sample-
 | silver.watch_events | 522 (all `started`) |
 | silver.fork_events | 109 (`forkee_language` set on 4) |
 | silver.release_events | 87 |
-| silver.actors | 8 011 (bots: 139 `suffix_bot`, 2 `known_list`) |
+| silver.actors | 8 011 (bots under rules v1: 139 `suffix_bot`, 2 `known_list`) |
 | silver.repo_names | 8 772 pairs for 8 762 repos (10 repos seen under two names) |
 | silver.quarantine_events | 0 |
 

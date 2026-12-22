@@ -282,3 +282,12 @@ def counts(lake: Lake = "data/lake") -> None:
         for table in sorted(schema_dir.iterdir()):
             n = spark.read.format("delta").load(str(table.resolve())).count()
             typer.echo(f"{schema_dir.name}.{table.name}\t{n}")
+
+
+@app.command("reclassify-bots")
+def reclassify_bots(lake: Lake = "data/lake") -> None:
+    """Apply the current bot login rules to already loaded actors; run gold afterwards."""
+    from gha_lakehouse.silver.job import reclassify_actors
+
+    spark, layout = _setup(lake)
+    typer.echo(f"actors newly flagged as bots: {reclassify_actors(spark, layout)}")

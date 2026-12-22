@@ -258,3 +258,13 @@ def ops_views(
     for stmt in apply_clustering(spark, layout_for(catalog)):  # ADR-0006
         typer.echo(stmt)
     typer.echo(f"ops views ready in {catalog}.ops")
+
+
+@app.command("reclassify-bots")
+def reclassify_bots(catalog: Catalog, run_id: RunId = "") -> None:
+    """Apply the current bot login rules to already loaded actors; run gold afterwards."""
+    from gha_lakehouse.silver.job import reclassify_actors
+
+    spark = _session(run_id)
+    with _tracked(spark, catalog, "silver", run_id):
+        typer.echo(f"actors newly flagged as bots: {reclassify_actors(spark, layout_for(catalog))}")

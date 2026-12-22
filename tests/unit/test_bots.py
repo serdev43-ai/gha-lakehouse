@@ -15,7 +15,15 @@ pytestmark = pytest.mark.unit
         ("dependabot[bot]", (True, "suffix_bot")),
         ("GitHub-Actions[BOT]", (True, "suffix_bot")),
         ("renovate-bot", (True, "known_list")),
-        ("robotics-lab", (False, None)),  # human false-positive guard
+        ("BrewTestBot", (True, "machine_name")),
+        ("cl-dev-bot", (True, "machine_name")),
+        ("swift-ci", (True, "machine_name")),
+        ("k8s-ci-robot", (True, "machine_name")),
+        ("solace-re-bot-1", (True, "machine_name")),
+        ("robotics-lab", (False, None)),  # human false-positive guards
+        ("RyanTalbot", (False, None)),
+        ("Talbot", (False, None)),
+        ("jean-marci", (False, None)),
         ("abbot", (False, None)),
         ("botanist", (False, None)),
         (None, (False, None)),

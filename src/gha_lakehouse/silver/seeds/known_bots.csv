@@ -1,6 +1,7 @@
 # Bots that act from ordinary user accounts (no "[bot]" suffix), so the suffix rule misses them.
 # Sources: the accounts' own GitHub profiles / docs of the tools (Renovate, Dependabot preview,
 # Greenkeeper, Snyk, ImgBot, AllContributors, Codecov, Travis CI, CircleCI). Keep it short.
+# The second block: project automation accounts found among the top pushers of 2026-01-13..14.
 login,tool
 dependabot-preview,Dependabot (legacy account)
 renovate-bot,Renovate
@@ -13,3 +14,20 @@ codecov-commenter,Codecov
 travis-ci,Travis CI
 circleci,CircleCI
 github-actions,GitHub Actions (display login)
+automated-commits-ap,Activepieces commit automation
+backstage-service,Backstage release automation
+build-agntcy,AGNTCY build account
+elementorbot,Elementor release automation
+hubot,GitHub Hubot
+kotlinbuild,Kotlin build account
+lobehubbot,LobeHub automation
+matticbot,Automattic mirror automation
+metamaskbot,MetaMask automation
+pytorchmergebot,PyTorch merge bot
+quarkusbot,Quarkus automation
+wingetbot,winget-pkgs automation
+ydbot,YDB automation
+robodoo,Odoo merge bot
+airbyteio,Airbyte release automation
+iclsrc,Intel LLVM sync account
+webkit-commit-queue,WebKit commit queue
