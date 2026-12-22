@@ -1,0 +1,102 @@
+name: pages
+
+# Static site (site/) on GitHub Pages. Off until Pages is enabled in the repo settings
+# (Source: GitHub Actions) and the repo variable PAGES_ENABLED=true is set.
+# With SITE_EXPORT_ENABLED=true the data is exported from the gold layer first; otherwise the
+# snapshot committed in site/public/data is published. The page itself says which one it shows.
+on:
+  schedule:
+    - cron: "45 5 * * *" # after gha_daily (03:30 UTC)
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  export:
+    if: vars.PAGES_ENABLED == 'true' && vars.SITE_EXPORT_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: ${{ vars.SITE_EXPORT_ENVIRONMENT || 'dev' }}
+    env:
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2 (no floating major tag)
+        with:
+          version: "0.11.6"
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen --no-default-groups
+      - name: gold aggregates -> JSON
+        env:
+          CATALOG: ${{ vars.GHA_CATALOG || 'gha_dev' }}
+          WAREHOUSE_ID: ${{ vars.DATABRICKS_WAREHOUSE_ID }}
+        run: uv run gha export-static --warehouse-id "$WAREHOUSE_ID" --catalog "$CATALOG"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site-data
+          path: site/public/data
+          retention-days: 7
+
+  build:
+    needs: [export]
+    # export may be skipped (committed snapshot), but a failed export must not publish old data
+    if: ${{ !cancelled() && vars.PAGES_ENABLED == 'true' && needs.export.result != 'failure' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+      - if: needs.export.result == 'success'
+        uses: actions/download-artifact@v8
+        with:
+          name: site-data
+          path: site/public/data
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site/dist
+
+  deploy:
+    needs: [build]
+    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  alert:
+    # A failed job opens (or comments on) a GitHub issue with the run link and failing steps.
+    needs: [export, build, deploy]
+    if: failure()
+    permissions:
+      contents: read
+      issues: write
+      actions: read
+    uses: ./.github/workflows/failure-issue.yml

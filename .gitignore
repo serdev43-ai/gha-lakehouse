@@ -42,3 +42,6 @@ site/dist/
 .DS_Store
 .idea/
 .vscode/
+
+site/test-results/
+site/playwright-report/

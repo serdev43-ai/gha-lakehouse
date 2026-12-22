@@ -284,6 +284,26 @@ def counts(lake: Lake = "data/lake") -> None:
             typer.echo(f"{schema_dir.name}.{table.name}\t{n}")
 
 
+@app.command("export-static")
+def export_static(
+    lake: Lake = "data/lake",
+    sql_dir: Annotated[str, typer.Option(help="Export queries")] = "sql/export",
+    out_dir: Annotated[str, typer.Option(help="Where the JSON files go")] = "site/public/data",
+) -> None:
+    """Gold aggregates of the local lake -> JSON for the static site."""
+    from gha_lakehouse.export import export_static as ex
+
+    spark, layout = _setup(lake)
+    files = ex.build_files(
+        ex.spark_runner(spark, layout),
+        ex.load_queries(sql_dir),
+        source="local-spark",
+        generated_at=datetime.now(UTC),
+    )
+    for path in ex.write_files(files, out_dir):
+        typer.echo(f"{path} {path.stat().st_size} bytes")
+
+
 @app.command("reclassify-bots")
 def reclassify_bots(lake: Lake = "data/lake") -> None:
     """Apply the current bot login rules to already loaded actors; run gold afterwards."""

@@ -123,3 +123,48 @@ def benchmark(
     )
     typer.echo(md.read_text())
     typer.echo(f"wrote {md} and {svg}")
+
+
+@app.command("build-dashboard")
+def build_dashboard(
+    sql_dir: str = typer.Option("sql/dashboard", help="One .sql file per dataset"),
+    out: str = typer.Option("resources/dashboards/oss_ecosystem.lvdash.json", help="Output file"),
+    check: bool = typer.Option(False, help="Fail if the file is out of date; write nothing"),
+) -> None:
+    """Generate the AI/BI dashboard JSON from sql/dashboard/*.sql."""
+    from pathlib import Path
+
+    from gha_lakehouse.export.dashboard import render
+
+    text, path = render(sql_dir), Path(out)
+    if check:
+        if not path.exists() or path.read_text() != text:
+            typer.echo(f"{out} is out of date: run `gha build-dashboard`", err=True)
+            raise typer.Exit(1)
+        return
+    path.write_text(text)
+    typer.echo(f"wrote {out}")
+
+
+@app.command("export-static")
+def export_static(
+    warehouse_id: str = typer.Option(..., help="SQL warehouse id"),
+    catalog: str = typer.Option("gha_prod", help="Catalog with the gold schema"),
+    sql_dir: str = typer.Option("sql/export", help="Export queries"),
+    out_dir: str = typer.Option("site/public/data", help="Where the JSON files go"),
+) -> None:
+    """Gold aggregates -> JSON for the static site, through the SQL warehouse."""
+    from datetime import UTC, datetime
+
+    from databricks.sdk import WorkspaceClient
+
+    from gha_lakehouse.export import export_static as ex
+
+    files = ex.build_files(
+        ex.warehouse_runner(WorkspaceClient(), warehouse_id, catalog),
+        ex.load_queries(sql_dir),
+        source="databricks",
+        generated_at=datetime.now(UTC),
+    )
+    for path in ex.write_files(files, out_dir):
+        typer.echo(f"{path} {path.stat().st_size} bytes")

@@ -562,7 +562,8 @@ class WarehouseExecutor:
     def ref(self, table: str) -> str:
         return table
 
-    def _run(self, sql: str) -> Any:
+    def run(self, sql: str) -> Any:
+        """Execute and wait; raise when the statement does not succeed."""
         from databricks.sdk.service.sql import StatementState
 
         resp = self.w.statement_execution.execute_statement(
@@ -579,10 +580,10 @@ class WarehouseExecutor:
         return resp
 
     def execute(self, sql: str) -> None:
-        self._run(sql)
+        self.run(sql)
 
     def scalar(self, sql: str) -> Any:
-        resp = self._run(sql)
+        resp = self.run(sql)
         data = resp.result.data_array if resp.result else None
         return data[0][0] if data else None
 
@@ -602,7 +603,7 @@ class WarehouseExecutor:
             time.sleep(2)
 
     def measure(self, sql: str, focus: str) -> Measurement:
-        resp = self._run(f"/* bench {uuid.uuid4().hex} */ {sql}")
+        resp = self.run(f"/* bench {uuid.uuid4().hex} */ {sql}")
         manifest = resp.manifest
         rows = int(manifest.total_row_count or 0) if manifest else 0
         m = self._history(resp.statement_id).metrics
@@ -616,7 +617,7 @@ class WarehouseExecutor:
         )
 
     def detail(self, table: str) -> TableDetail:
-        resp = self._run(f"DESCRIBE DETAIL {table}")
+        resp = self.run(f"DESCRIBE DETAIL {table}")
         cols = [c.name for c in resp.manifest.schema.columns]
         row = resp.result.data_array[0]
         return TableDetail(int(row[cols.index("numFiles")]), int(row[cols.index("sizeInBytes")]))

@@ -119,3 +119,14 @@ benchmark-local: ## Layout benchmark on the local bench lake (data/bench/lake) [
 drills: ## Phase 8 failure drills on a throwaway local lake (data/drill), output for the runbook
 	for d in setup missing-hour bad-deploy resume accidental-delete schema-drift; do \
 	  $(RUN) python scripts/failure_drill.py $$d || exit 1; done
+
+## ---------- Phase 9: dashboard and site ----------
+.PHONY: dashboard export-local site-test
+dashboard: ## Regenerate the AI/BI dashboard JSON from sql/dashboard/*.sql
+	$(RUN) gha build-dashboard
+
+export-local: ## Gold of a local lake -> site/public/data [LAKE=data/lake]
+	$(RUN) gha local export-static --lake $(or $(LAKE),data/lake)
+
+site-test: ## Build the site and run its Playwright tests (Node 22.12+)
+	cd site && npm ci && npm run build && npx playwright install chromium && npm run test:e2e
