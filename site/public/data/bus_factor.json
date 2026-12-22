@@ -1,0 +1,758 @@
+{
+ "meta": {
+  "window_start": "2026-01-13",
+  "data_as_of": "2026-01-14",
+  "days_observed": 2,
+  "sample_pct": 100,
+  "source": "local-spark",
+  "generated_at": "2026-12-22T07:50:59+00:00"
+ },
+ "distribution": [
+  {
+   "bus_factor": 1,
+   "repos": 244
+  },
+  {
+   "bus_factor": 2,
+   "repos": 887
+  },
+  {
+   "bus_factor": 3,
+   "repos": 267
+  },
+  {
+   "bus_factor": 4,
+   "repos": 95
+  },
+  {
+   "bus_factor": 5,
+   "repos": 43
+  },
+  {
+   "bus_factor": 6,
+   "repos": 17
+  },
+  {
+   "bus_factor": 7,
+   "repos": 11
+  },
+  {
+   "bus_factor": 8,
+   "repos": 6
+  },
+  {
+   "bus_factor": 9,
+   "repos": 2
+  },
+  {
+   "bus_factor": 10,
+   "repos": 1
+  },
+  {
+   "bus_factor": 11,
+   "repos": 11
+  }
+ ],
+ "watchlist": [
+  {
+   "repo_name": "Metta-AI/metta",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4195,
+   "human_contributors": 15,
+   "contributions": 205
+  },
+  {
+   "repo_name": "wandb/wandb",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5847,
+   "human_contributors": 7,
+   "contributions": 118
+  },
+  {
+   "repo_name": "commonwarexyz/monorepo",
+   "bus_factor": 1,
+   "top_contributor_share": 0.6881,
+   "human_contributors": 5,
+   "contributions": 109
+  },
+  {
+   "repo_name": "kuani50/SAES5_Web",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4299,
+   "human_contributors": 8,
+   "contributions": 107
+  },
+  {
+   "repo_name": "paradigmxyz/reth",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2788,
+   "human_contributors": 11,
+   "contributions": 104
+  },
+  {
+   "repo_name": "lablup/backend.ai",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4951,
+   "human_contributors": 10,
+   "contributions": 103
+  },
+  {
+   "repo_name": "StarRocks/starrocks",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2828,
+   "human_contributors": 17,
+   "contributions": 99
+  },
+  {
+   "repo_name": "AdguardTeam/AdguardFilters",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2737,
+   "human_contributors": 8,
+   "contributions": 95
+  },
+  {
+   "repo_name": "ultralytics/ultralytics",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3263,
+   "human_contributors": 9,
+   "contributions": 95
+  },
+  {
+   "repo_name": "ice-blockchain/ion-framework",
+   "bus_factor": 1,
+   "top_contributor_share": 0.8913,
+   "human_contributors": 8,
+   "contributions": 92
+  },
+  {
+   "repo_name": "Comfy-Org/ComfyUI_frontend",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4138,
+   "human_contributors": 10,
+   "contributions": 87
+  },
+  {
+   "repo_name": "cafe-sur-cour/ryanR-type",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4368,
+   "human_contributors": 5,
+   "contributions": 87
+  },
+  {
+   "repo_name": "vercel/next.js",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3953,
+   "human_contributors": 15,
+   "contributions": 86
+  },
+  {
+   "repo_name": "archestra-ai/archestra",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3882,
+   "human_contributors": 5,
+   "contributions": 85
+  },
+  {
+   "repo_name": "goauthentik/authentik",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4353,
+   "human_contributors": 7,
+   "contributions": 85
+  },
+  {
+   "repo_name": "flowglad/flowglad",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3214,
+   "human_contributors": 8,
+   "contributions": 84
+  },
+  {
+   "repo_name": "IBM/mcp-context-forge",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3902,
+   "human_contributors": 11,
+   "contributions": 82
+  },
+  {
+   "repo_name": "Kilo-Org/kilocode",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4177,
+   "human_contributors": 8,
+   "contributions": 79
+  },
+  {
+   "repo_name": "commontoolsinc/labs",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2911,
+   "human_contributors": 9,
+   "contributions": 79
+  },
+  {
+   "repo_name": "Hisense-Site/HisenseSiteDev",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2949,
+   "human_contributors": 6,
+   "contributions": 78
+  },
+  {
+   "repo_name": "coder/mux",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3947,
+   "human_contributors": 6,
+   "contributions": 76
+  },
+  {
+   "repo_name": "Jamexuu/EasyBuy-x-PackIT",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2973,
+   "human_contributors": 10,
+   "contributions": 74
+  },
+  {
+   "repo_name": "base/node-reth",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3649,
+   "human_contributors": 6,
+   "contributions": 74
+  },
+  {
+   "repo_name": "prowler-cloud/prowler",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3836,
+   "human_contributors": 9,
+   "contributions": 73
+  },
+  {
+   "repo_name": "scalr-automation/terraform-scalr-nested-mirror3",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3056,
+   "human_contributors": 7,
+   "contributions": 72
+  },
+  {
+   "repo_name": "Factorganization/mortier-fu",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2958,
+   "human_contributors": 9,
+   "contributions": 71
+  },
+  {
+   "repo_name": "pytorch/executorch",
+   "bus_factor": 1,
+   "top_contributor_share": 0.7042,
+   "human_contributors": 13,
+   "contributions": 71
+  },
+  {
+   "repo_name": "irhythm/KGAMagicalNetTeam",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3429,
+   "human_contributors": 5,
+   "contributions": 70
+  },
+  {
+   "repo_name": "microsoft/winget-pkgs",
+   "bus_factor": 1,
+   "top_contributor_share": 0.7,
+   "human_contributors": 15,
+   "contributions": 70
+  },
+  {
+   "repo_name": "primatrix/sglang-jax",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3433,
+   "human_contributors": 6,
+   "contributions": 67
+  },
+  {
+   "repo_name": "agno-agi/agno",
+   "bus_factor": 2,
+   "top_contributor_share": 0.303,
+   "human_contributors": 8,
+   "contributions": 66
+  },
+  {
+   "repo_name": "nocodb/nocodb",
+   "bus_factor": 1,
+   "top_contributor_share": 0.7273,
+   "human_contributors": 7,
+   "contributions": 66
+  },
+  {
+   "repo_name": "koumei-takamori/Glooove-",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4154,
+   "human_contributors": 5,
+   "contributions": 65
+  },
+  {
+   "repo_name": "whoman4233/CanISleepTonightProject",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3077,
+   "human_contributors": 5,
+   "contributions": 65
+  },
+  {
+   "repo_name": "elastic/elasticsearch",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4762,
+   "human_contributors": 21,
+   "contributions": 63
+  },
+  {
+   "repo_name": "Alizon-et-les-7-Nains/alizon",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3871,
+   "human_contributors": 7,
+   "contributions": 62
+  },
+  {
+   "repo_name": "aave/aave-v4",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5484,
+   "human_contributors": 5,
+   "contributions": 62
+  },
+  {
+   "repo_name": "exo-explore/exo",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4677,
+   "human_contributors": 5,
+   "contributions": 62
+  },
+  {
+   "repo_name": "siemens/element",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3548,
+   "human_contributors": 8,
+   "contributions": 62
+  },
+  {
+   "repo_name": "beyondessential/tamanu",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3333,
+   "human_contributors": 10,
+   "contributions": 60
+  },
+  {
+   "repo_name": "dnehdgns/BookNara",
+   "bus_factor": 1,
+   "top_contributor_share": 0.7167,
+   "human_contributors": 5,
+   "contributions": 60
+  },
+  {
+   "repo_name": "ethyca/fides",
+   "bus_factor": 2,
+   "top_contributor_share": 0.45,
+   "human_contributors": 13,
+   "contributions": 60
+  },
+  {
+   "repo_name": "exelearning/exelearning",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5833,
+   "human_contributors": 5,
+   "contributions": 60
+  },
+  {
+   "repo_name": "google/perfetto",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3667,
+   "human_contributors": 11,
+   "contributions": 60
+  },
+  {
+   "repo_name": "tempoxyz/tempo-apps",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3,
+   "human_contributors": 10,
+   "contributions": 60
+  },
+  {
+   "repo_name": "SSG9th-2TEAM/GuestHouse",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3051,
+   "human_contributors": 5,
+   "contributions": 59
+  },
+  {
+   "repo_name": "SinergiaTIC/SinergiaCRM",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4746,
+   "human_contributors": 8,
+   "contributions": 59
+  },
+  {
+   "repo_name": "anomalyco/opencode",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3898,
+   "human_contributors": 10,
+   "contributions": 59
+  },
+  {
+   "repo_name": "Budibase/budibase",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3793,
+   "human_contributors": 7,
+   "contributions": 58
+  },
+  {
+   "repo_name": "dotnet/maui",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3448,
+   "human_contributors": 7,
+   "contributions": 58
+  },
+  {
+   "repo_name": "world-federation-of-advertisers/cross-media-measurement",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3966,
+   "human_contributors": 7,
+   "contributions": 58
+  },
+  {
+   "repo_name": "Ellug/Project_Pirates",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4912,
+   "human_contributors": 5,
+   "contributions": 57
+  },
+  {
+   "repo_name": "astral-sh/ruff",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5439,
+   "human_contributors": 9,
+   "contributions": 57
+  },
+  {
+   "repo_name": "Poker-Cactus/R-type-mirror",
+   "bus_factor": 2,
+   "top_contributor_share": 0.375,
+   "human_contributors": 6,
+   "contributions": 56
+  },
+  {
+   "repo_name": "dotnet/aspire",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2679,
+   "human_contributors": 6,
+   "contributions": 56
+  },
+  {
+   "repo_name": "Inikoo-Ltd/aiku",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4,
+   "human_contributors": 9,
+   "contributions": 55
+  },
+  {
+   "repo_name": "Significant-Gravitas/AutoGPT",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5273,
+   "human_contributors": 7,
+   "contributions": 55
+  },
+  {
+   "repo_name": "windmill-labs/windmill",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4364,
+   "human_contributors": 6,
+   "contributions": 55
+  },
+  {
+   "repo_name": "XRPLF/rippled",
+   "bus_factor": 1,
+   "top_contributor_share": 0.6111,
+   "human_contributors": 7,
+   "contributions": 54
+  },
+  {
+   "repo_name": "superplanehq/superplane",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4074,
+   "human_contributors": 5,
+   "contributions": 54
+  },
+  {
+   "repo_name": "ANTMILLION/ANTMILLION",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4717,
+   "human_contributors": 6,
+   "contributions": 53
+  },
+  {
+   "repo_name": "Skull478/Disconnect",
+   "bus_factor": 2,
+   "top_contributor_share": 0.283,
+   "human_contributors": 7,
+   "contributions": 53
+  },
+  {
+   "repo_name": "cardstack/boxel",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3585,
+   "human_contributors": 11,
+   "contributions": 53
+  },
+  {
+   "repo_name": "ooleeyanah/badui",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4231,
+   "human_contributors": 5,
+   "contributions": 52
+  },
+  {
+   "repo_name": "weaviate/weaviate",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3462,
+   "human_contributors": 7,
+   "contributions": 52
+  },
+  {
+   "repo_name": "Arize-ai/phoenix",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3137,
+   "human_contributors": 7,
+   "contributions": 51
+  },
+  {
+   "repo_name": "UihwanLee/Where-Are-You-Looking-At",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5098,
+   "human_contributors": 5,
+   "contributions": 51
+  },
+  {
+   "repo_name": "centreon/centreon",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5294,
+   "human_contributors": 8,
+   "contributions": 51
+  },
+  {
+   "repo_name": "cloudflare/workerd",
+   "bus_factor": 2,
+   "top_contributor_share": 0.451,
+   "human_contributors": 9,
+   "contributions": 51
+  },
+  {
+   "repo_name": "hyperlane-xyz/hyperlane-monorepo",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3137,
+   "human_contributors": 8,
+   "contributions": 51
+  },
+  {
+   "repo_name": "jungle-scope/moduly",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3333,
+   "human_contributors": 6,
+   "contributions": 51
+  },
+  {
+   "repo_name": "natsumezjr/attack-trace-analyzer",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3529,
+   "human_contributors": 8,
+   "contributions": 51
+  },
+  {
+   "repo_name": "oven-sh/bun",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3922,
+   "human_contributors": 6,
+   "contributions": 51
+  },
+  {
+   "repo_name": "BabylonSocial/babylon",
+   "bus_factor": 2,
+   "top_contributor_share": 0.46,
+   "human_contributors": 5,
+   "contributions": 50
+  },
+  {
+   "repo_name": "better-auth/better-auth",
+   "bus_factor": 1,
+   "top_contributor_share": 0.76,
+   "human_contributors": 5,
+   "contributions": 50
+  },
+  {
+   "repo_name": "gitbutlerapp/gitbutler",
+   "bus_factor": 1,
+   "top_contributor_share": 0.66,
+   "human_contributors": 7,
+   "contributions": 50
+  },
+  {
+   "repo_name": "MillenniumDawn/Millennium-Dawn",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3673,
+   "human_contributors": 12,
+   "contributions": 49
+  },
+  {
+   "repo_name": "chimple/cuba",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3469,
+   "human_contributors": 12,
+   "contributions": 49
+  },
+  {
+   "repo_name": "immich-app/immich",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3673,
+   "human_contributors": 8,
+   "contributions": 49
+  },
+  {
+   "repo_name": "marin-community/marin",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5918,
+   "human_contributors": 6,
+   "contributions": 49
+  },
+  {
+   "repo_name": "mongodb-js/compass",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3878,
+   "human_contributors": 8,
+   "contributions": 49
+  },
+  {
+   "repo_name": "prgrms-aibe-devcourse/AIBE4_Project2_Team5_Connect5",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3061,
+   "human_contributors": 5,
+   "contributions": 49
+  },
+  {
+   "repo_name": "rilldata/rill",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3265,
+   "human_contributors": 8,
+   "contributions": 49
+  },
+  {
+   "repo_name": "HushChat/hush-chat",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2917,
+   "human_contributors": 8,
+   "contributions": 48
+  },
+  {
+   "repo_name": "JelJel99/OneAct",
+   "bus_factor": 1,
+   "top_contributor_share": 0.7447,
+   "human_contributors": 5,
+   "contributions": 47
+  },
+  {
+   "repo_name": "TamakiRyotaro/gyoza-fes_c",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3191,
+   "human_contributors": 5,
+   "contributions": 47
+  },
+  {
+   "repo_name": "fc-de/dokdok-server",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2979,
+   "human_contributors": 6,
+   "contributions": 47
+  },
+  {
+   "repo_name": "gmuGADIG/DEADSHOT",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2979,
+   "human_contributors": 9,
+   "contributions": 47
+  },
+  {
+   "repo_name": "raprapchh/repo-r-type",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5319,
+   "human_contributors": 5,
+   "contributions": 47
+  },
+  {
+   "repo_name": "sinanrahman/Tutora",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5319,
+   "human_contributors": 6,
+   "contributions": 47
+  },
+  {
+   "repo_name": "zephyrproject-rtos/zephyr",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4043,
+   "human_contributors": 8,
+   "contributions": 47
+  },
+  {
+   "repo_name": "DFXswiss/api",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5435,
+   "human_contributors": 6,
+   "contributions": 46
+  },
+  {
+   "repo_name": "Planning-Inspectorate/odw-synapse-workspace",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3043,
+   "human_contributors": 9,
+   "contributions": 46
+  },
+  {
+   "repo_name": "aemsites/idfc",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3478,
+   "human_contributors": 7,
+   "contributions": 46
+  },
+  {
+   "repo_name": "ente-io/ente",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4348,
+   "human_contributors": 7,
+   "contributions": 46
+  },
+  {
+   "repo_name": "spiceai/spiceai",
+   "bus_factor": 1,
+   "top_contributor_share": 0.5435,
+   "human_contributors": 5,
+   "contributions": 46
+  },
+  {
+   "repo_name": "uallps/habitapp3",
+   "bus_factor": 2,
+   "top_contributor_share": 0.3696,
+   "human_contributors": 5,
+   "contributions": 46
+  },
+  {
+   "repo_name": "vd8761/originbi",
+   "bus_factor": 1,
+   "top_contributor_share": 0.6957,
+   "human_contributors": 5,
+   "contributions": 46
+  },
+  {
+   "repo_name": "Kong/developer.konghq.com",
+   "bus_factor": 2,
+   "top_contributor_share": 0.4444,
+   "human_contributors": 6,
+   "contributions": 45
+  },
+  {
+   "repo_name": "SSWConsulting/SSW.YakShaver.Desktop",
+   "bus_factor": 2,
+   "top_contributor_share": 0.2889,
+   "human_contributors": 8,
+   "contributions": 45
+  }
+ ]
+}

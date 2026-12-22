@@ -1,0 +1,86 @@
+{
+ "meta": {
+  "window_start": "2026-01-13",
+  "data_as_of": "2026-01-14",
+  "days_observed": 2,
+  "sample_pct": 100,
+  "source": "local-spark",
+  "generated_at": "2026-12-22T07:50:59+00:00"
+ },
+ "weekly": [
+  {
+   "language": "TypeScript",
+   "week": "2026-01-12",
+   "events": 7023,
+   "repos": 192,
+   "share": 0.2727
+  },
+  {
+   "language": "Python",
+   "week": "2026-01-12",
+   "events": 6392,
+   "repos": 384,
+   "share": 0.2482
+  },
+  {
+   "language": "JavaScript",
+   "week": "2026-01-12",
+   "events": 2107,
+   "repos": 206,
+   "share": 0.0818
+  },
+  {
+   "language": "Shell",
+   "week": "2026-01-12",
+   "events": 2028,
+   "repos": 82,
+   "share": 0.0788
+  },
+  {
+   "language": "C",
+   "week": "2026-01-12",
+   "events": 1323,
+   "repos": 68,
+   "share": 0.0514
+  },
+  {
+   "language": "Java",
+   "week": "2026-01-12",
+   "events": 1276,
+   "repos": 89,
+   "share": 0.0496
+  },
+  {
+   "language": "C++",
+   "week": "2026-01-12",
+   "events": 1223,
+   "repos": 80,
+   "share": 0.0475
+  },
+  {
+   "language": "HTML",
+   "week": "2026-01-12",
+   "events": 605,
+   "repos": 124,
+   "share": 0.0235
+  },
+  {
+   "language": "Go",
+   "week": "2026-01-12",
+   "events": 540,
+   "repos": 47,
+   "share": 0.021
+  },
+  {
+   "language": "Ruby",
+   "week": "2026-01-12",
+   "events": 443,
+   "repos": 11,
+   "share": 0.0172
+  }
+ ],
+ "coverage": {
+  "human_events": 4822904,
+  "known_events": 25750
+ }
+}

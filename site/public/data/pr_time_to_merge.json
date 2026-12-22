@@ -1,0 +1,440 @@
+{
+ "meta": {
+  "window_start": "2026-01-13",
+  "data_as_of": "2026-01-14",
+  "days_observed": 2,
+  "sample_pct": 100,
+  "source": "local-spark",
+  "generated_at": "2026-12-22T07:50:59+00:00"
+ },
+ "weekly": [
+  {
+   "week": "2026-01-12",
+   "merged_prs": 44455,
+   "median_hours": 0.011,
+   "p90_hours": 3.137
+  }
+ ],
+ "distribution": [
+  {
+   "bucket": 1,
+   "label": "under 1 min",
+   "merged_prs": 24161
+  },
+  {
+   "bucket": 2,
+   "label": "1-10 min",
+   "merged_prs": 7805
+  },
+  {
+   "bucket": 3,
+   "label": "10-60 min",
+   "merged_prs": 5376
+  },
+  {
+   "bucket": 4,
+   "label": "1-6 h",
+   "merged_prs": 4088
+  },
+  {
+   "bucket": 5,
+   "label": "6-24 h",
+   "merged_prs": 2584
+  },
+  {
+   "bucket": 6,
+   "label": "1-7 days",
+   "merged_prs": 441
+  }
+ ],
+ "censoring": {
+  "merged_prs": 154170,
+  "censored_prs": 109715
+ },
+ "repos": [
+  {
+   "repo_name": "8jd/GitHub-Achievements-Manager",
+   "merged_prs": 133,
+   "median_hours": 0.001,
+   "p90_hours": 0.001
+  },
+  {
+   "repo_name": "docker-hardened-images/log",
+   "merged_prs": 125,
+   "median_hours": 0.005,
+   "p90_hours": 0.008
+  },
+  {
+   "repo_name": "merge-demo/mergequeue-wf",
+   "merged_prs": 117,
+   "median_hours": 0.318,
+   "p90_hours": 0.437
+  },
+  {
+   "repo_name": "leandrohstein/transporteservico-urbs-data",
+   "merged_prs": 88,
+   "median_hours": 0.001,
+   "p90_hours": 0.001
+  },
+  {
+   "repo_name": "openedx/openedx-translations",
+   "merged_prs": 83,
+   "median_hours": 2.471,
+   "p90_hours": 7.363
+  },
+  {
+   "repo_name": "FrancoStino/FrancoStino",
+   "merged_prs": 74,
+   "median_hours": 0.007,
+   "p90_hours": 0.01
+  },
+  {
+   "repo_name": "microsoft/winget-pkgs",
+   "merged_prs": 72,
+   "median_hours": 2.843,
+   "p90_hours": 5.961
+  },
+  {
+   "repo_name": "airbytehq/airbyte",
+   "merged_prs": 62,
+   "median_hours": 0.864,
+   "p90_hours": 1.767
+  },
+  {
+   "repo_name": "MetaMask/eth-phishing-detect",
+   "merged_prs": 60,
+   "median_hours": 0.01,
+   "p90_hours": 0.011
+  },
+  {
+   "repo_name": "konflux-ci/testrepo",
+   "merged_prs": 59,
+   "median_hours": 0.004,
+   "p90_hours": 0.004
+  },
+  {
+   "repo_name": "merge-demo/mergequeue-st",
+   "merged_prs": 50,
+   "median_hours": 0.387,
+   "p90_hours": 0.538
+  },
+  {
+   "repo_name": "Homebrew/homebrew-cask",
+   "merged_prs": 40,
+   "median_hours": 0.299,
+   "p90_hours": 1.656
+  },
+  {
+   "repo_name": "IgorGanapolsky/trading",
+   "merged_prs": 33,
+   "median_hours": 0.002,
+   "p90_hours": 0.064
+  },
+  {
+   "repo_name": "NixOS/nixpkgs",
+   "merged_prs": 33,
+   "median_hours": 4.266,
+   "p90_hours": 17.413
+  },
+  {
+   "repo_name": "merge-demo/mergequeue-graph",
+   "merged_prs": 33,
+   "median_hours": 0.783,
+   "p90_hours": 1.244
+  },
+  {
+   "repo_name": "merge-demo/mergequeue-tr",
+   "merged_prs": 33,
+   "median_hours": 0.227,
+   "p90_hours": 0.254
+  },
+  {
+   "repo_name": "Homebrew/homebrew-core",
+   "merged_prs": 27,
+   "median_hours": 0.919,
+   "p90_hours": 1.756
+  },
+  {
+   "repo_name": "divengine/paramaribo-info-2025",
+   "merged_prs": 25,
+   "median_hours": 0.001,
+   "p90_hours": 0.001
+  },
+  {
+   "repo_name": "wolfi-dev/os",
+   "merged_prs": 24,
+   "median_hours": 0.211,
+   "p90_hours": 8.408
+  },
+  {
+   "repo_name": "Won-Hyuk-Lee/getpullshark",
+   "merged_prs": 21,
+   "median_hours": 0.001,
+   "p90_hours": 0.001
+  },
+  {
+   "repo_name": "terrapkg/packages",
+   "merged_prs": 21,
+   "median_hours": 0.099,
+   "p90_hours": 0.566
+  },
+  {
+   "repo_name": "log-10x/gitops-demo",
+   "merged_prs": 20,
+   "median_hours": 0.0,
+   "p90_hours": 0.001
+  },
+  {
+   "repo_name": "red-hat-data-services/rhods-operator",
+   "merged_prs": 19,
+   "median_hours": 0.008,
+   "p90_hours": 0.064
+  },
+  {
+   "repo_name": "JuliaRegistries/General",
+   "merged_prs": 17,
+   "median_hours": 0.239,
+   "p90_hours": 0.424
+  },
+  {
+   "repo_name": "angeldev99/react-redux-es6-",
+   "merged_prs": 17,
+   "median_hours": 0.001,
+   "p90_hours": 0.001
+  },
+  {
+   "repo_name": "jareftnel/van-organizer-web",
+   "merged_prs": 17,
+   "median_hours": 0.003,
+   "p90_hours": 0.015
+  },
+  {
+   "repo_name": "ognjhunt/BlueprintPipeline",
+   "merged_prs": 17,
+   "median_hours": 0.003,
+   "p90_hours": 0.006
+  },
+  {
+   "repo_name": "randalmurphal/orc",
+   "merged_prs": 16,
+   "median_hours": 0.006,
+   "p90_hours": 0.106
+  },
+  {
+   "repo_name": "Baaggii/erp-web-next",
+   "merged_prs": 15,
+   "median_hours": 0.003,
+   "p90_hours": 0.007
+  },
+  {
+   "repo_name": "trunk-io/flake-farm",
+   "merged_prs": 15,
+   "median_hours": 0.536,
+   "p90_hours": 0.874
+  },
+  {
+   "repo_name": "JovieInc/Jovie",
+   "merged_prs": 14,
+   "median_hours": 0.041,
+   "p90_hours": 0.331
+  },
+  {
+   "repo_name": "cagecorn/muscle-and-blood-3",
+   "merged_prs": 14,
+   "median_hours": 0.006,
+   "p90_hours": 0.416
+  },
+  {
+   "repo_name": "sw-campus/sw-campus-manifest",
+   "merged_prs": 14,
+   "median_hours": 0.001,
+   "p90_hours": 0.002
+  },
+  {
+   "repo_name": "YANGRENRUIYRR/profile-readme-stats-card",
+   "merged_prs": 13,
+   "median_hours": 0.004,
+   "p90_hours": 0.005
+  },
+  {
+   "repo_name": "deadpoolcode1/axonvision_camera_calibration",
+   "merged_prs": 13,
+   "median_hours": 0.003,
+   "p90_hours": 0.003
+  },
+  {
+   "repo_name": "zed-industries/zed",
+   "merged_prs": 13,
+   "median_hours": 2.133,
+   "p90_hours": 20.874
+  },
+  {
+   "repo_name": "0010capacity/oxinot",
+   "merged_prs": 12,
+   "median_hours": 0.118,
+   "p90_hours": 0.656
+  },
+  {
+   "repo_name": "Cathesth/TRPG",
+   "merged_prs": 12,
+   "median_hours": 0.003,
+   "p90_hours": 0.003
+  },
+  {
+   "repo_name": "Inneren12/CleanWithSnapshot",
+   "merged_prs": 12,
+   "median_hours": 0.028,
+   "p90_hours": 0.165
+  },
+  {
+   "repo_name": "TonPlaygramBot/TonPlaygramWebApp",
+   "merged_prs": 12,
+   "median_hours": 0.004,
+   "p90_hours": 0.012
+  },
+  {
+   "repo_name": "progami/targonos",
+   "merged_prs": 12,
+   "median_hours": 0.04,
+   "p90_hours": 0.055
+  },
+  {
+   "repo_name": "Elwass/kinderplay.git.io",
+   "merged_prs": 11,
+   "median_hours": 0.013,
+   "p90_hours": 0.039
+  },
+  {
+   "repo_name": "NickJe77/nickje77.github.io",
+   "merged_prs": 11,
+   "median_hours": 0.002,
+   "p90_hours": 0.004
+  },
+  {
+   "repo_name": "ignaciohermosillacornejo/aiskualerts",
+   "merged_prs": 11,
+   "median_hours": 0.115,
+   "p90_hours": 0.987
+  },
+  {
+   "repo_name": "llvm/llvm-project",
+   "merged_prs": 11,
+   "median_hours": 3.368,
+   "p90_hours": 23.538
+  },
+  {
+   "repo_name": "numtide/llm-agents.nix",
+   "merged_prs": 11,
+   "median_hours": 0.167,
+   "p90_hours": 4.834
+  },
+  {
+   "repo_name": "red-hat-data-services/RHOAI-Build-Config",
+   "merged_prs": 11,
+   "median_hours": 0.012,
+   "p90_hours": 0.015
+  },
+  {
+   "repo_name": "trueforge-org/truecharts",
+   "merged_prs": 11,
+   "median_hours": 0.229,
+   "p90_hours": 17.715
+  },
+  {
+   "repo_name": "ClickHouse/ClickHouse",
+   "merged_prs": 10,
+   "median_hours": 0.003,
+   "p90_hours": 14.659
+  },
+  {
+   "repo_name": "Demi-urge/menace_sandbox",
+   "merged_prs": 10,
+   "median_hours": 0.021,
+   "p90_hours": 0.078
+  },
+  {
+   "repo_name": "Highner/Schnuffel",
+   "merged_prs": 10,
+   "median_hours": 0.003,
+   "p90_hours": 0.005
+  },
+  {
+   "repo_name": "VisageDvachevsky/SyncWatchhhh",
+   "merged_prs": 10,
+   "median_hours": 0.285,
+   "p90_hours": 4.337
+  },
+  {
+   "repo_name": "WebKit/WebKit",
+   "merged_prs": 10,
+   "median_hours": 6.849,
+   "p90_hours": 15.254
+  },
+  {
+   "repo_name": "Xsy41/HyperCRX-InsightPilot",
+   "merged_prs": 10,
+   "median_hours": 0.015,
+   "p90_hours": 0.067
+  },
+  {
+   "repo_name": "airbytehq/airbyte-agent-connectors",
+   "merged_prs": 10,
+   "median_hours": 0.001,
+   "p90_hours": 0.004
+  },
+  {
+   "repo_name": "btw-claude/servicenow-skills",
+   "merged_prs": 10,
+   "median_hours": 0.077,
+   "p90_hours": 0.101
+  },
+  {
+   "repo_name": "e1isev/FencePlannerReplit2",
+   "merged_prs": 10,
+   "median_hours": 0.007,
+   "p90_hours": 0.186
+  },
+  {
+   "repo_name": "joshrotenberg/jmespath-extensions",
+   "merged_prs": 10,
+   "median_hours": 0.131,
+   "p90_hours": 0.27
+  },
+  {
+   "repo_name": "ldayton/Parable",
+   "merged_prs": 10,
+   "median_hours": 0.007,
+   "p90_hours": 0.011
+  },
+  {
+   "repo_name": "ludilearn2025/ludilearn",
+   "merged_prs": 10,
+   "median_hours": 0.001,
+   "p90_hours": 0.002
+  },
+  {
+   "repo_name": "mitre/saf",
+   "merged_prs": 10,
+   "median_hours": 3.614,
+   "p90_hours": 5.928
+  },
+  {
+   "repo_name": "redhat-appstudio-qe/sample-multi-component",
+   "merged_prs": 10,
+   "median_hours": 0.144,
+   "p90_hours": 0.164
+  },
+  {
+   "repo_name": "rlopez133/ocpvirt_windows_compliance",
+   "merged_prs": 10,
+   "median_hours": 0.002,
+   "p90_hours": 0.003
+  },
+  {
+   "repo_name": "soenneker/soenneker.github.repositories.suite",
+   "merged_prs": 10,
+   "median_hours": 0.012,
+   "p90_hours": 1.74
+  }
+ ]
+}

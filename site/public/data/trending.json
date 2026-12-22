@@ -1,0 +1,363 @@
+{
+ "meta": {
+  "window_start": "2026-01-13",
+  "data_as_of": "2026-01-14",
+  "days_observed": 2,
+  "sample_pct": 100,
+  "source": "local-spark",
+  "generated_at": "2026-12-22T07:50:59+00:00"
+ },
+ "velocity": [],
+ "top_starred": [
+  {
+   "repo_name": "anomalyco/opencode",
+   "stars": 1479,
+   "forks": 142,
+   "prs_opened": 55,
+   "issues_opened": 87
+  },
+  {
+   "repo_name": "obra/superpowers",
+   "stars": 1222,
+   "forks": 78,
+   "prs_opened": 1,
+   "issues_opened": 3
+  },
+  {
+   "repo_name": "datahaven-xyz/datahaven",
+   "stars": 1044,
+   "forks": 19,
+   "prs_opened": 2,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "vercel-labs/agent-browser",
+   "stars": 1005,
+   "forks": 50,
+   "prs_opened": 9,
+   "issues_opened": 14
+  },
+  {
+   "repo_name": "anthropics/skills",
+   "stars": 747,
+   "forks": 71,
+   "prs_opened": 1,
+   "issues_opened": 2
+  },
+  {
+   "repo_name": "deepseek-ai/Engram",
+   "stars": 692,
+   "forks": 37,
+   "prs_opened": 1,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "nextlevelbuilder/ui-ux-pro-max-skill",
+   "stars": 639,
+   "forks": 42,
+   "prs_opened": 0,
+   "issues_opened": 3
+  },
+  {
+   "repo_name": "eigent-ai/eigent",
+   "stars": 632,
+   "forks": 58,
+   "prs_opened": 3,
+   "issues_opened": 3
+  },
+  {
+   "repo_name": "vercel-labs/agent-skills",
+   "stars": 534,
+   "forks": 48,
+   "prs_opened": 0,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "code-yeongyu/oh-my-opencode",
+   "stars": 481,
+   "forks": 50,
+   "prs_opened": 21,
+   "issues_opened": 6
+  },
+  {
+   "repo_name": "liyupi/ai-guide",
+   "stars": 468,
+   "forks": 61,
+   "prs_opened": 0,
+   "issues_opened": 1
+  },
+  {
+   "repo_name": "torvalds/AudioNoise",
+   "stars": 448,
+   "forks": 18,
+   "prs_opened": 5,
+   "issues_opened": 2
+  },
+  {
+   "repo_name": "OthmanAdi/planning-with-files",
+   "stars": 406,
+   "forks": 43,
+   "prs_opened": 0,
+   "issues_opened": 1
+  },
+  {
+   "repo_name": "Universal-Commerce-Protocol/ucp",
+   "stars": 391,
+   "forks": 30,
+   "prs_opened": 6,
+   "issues_opened": 1
+  },
+  {
+   "repo_name": "z-libs/Zen-C",
+   "stars": 376,
+   "forks": 18,
+   "prs_opened": 5,
+   "issues_opened": 2
+  },
+  {
+   "repo_name": "lbjlaq/Antigravity-Manager",
+   "stars": 345,
+   "forks": 42,
+   "prs_opened": 5,
+   "issues_opened": 16
+  },
+  {
+   "repo_name": "daytonaio/daytona",
+   "stars": 336,
+   "forks": 2,
+   "prs_opened": 4,
+   "issues_opened": 1
+  },
+  {
+   "repo_name": "ComposioHQ/awesome-claude-skills",
+   "stars": 332,
+   "forks": 22,
+   "prs_opened": 1,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "DevAgentForge/Claude-Cowork",
+   "stars": 306,
+   "forks": 50,
+   "prs_opened": 2,
+   "issues_opened": 5
+  },
+  {
+   "repo_name": "anthropics/claude-code",
+   "stars": 292,
+   "forks": 29,
+   "prs_opened": 2,
+   "issues_opened": 129
+  },
+  {
+   "repo_name": "tw93/Mole",
+   "stars": 254,
+   "forks": 6,
+   "prs_opened": 0,
+   "issues_opened": 2
+  },
+  {
+   "repo_name": "BloopAI/vibe-kanban",
+   "stars": 239,
+   "forks": 18,
+   "prs_opened": 14,
+   "issues_opened": 6
+  },
+  {
+   "repo_name": "chidiwilliams/buzz",
+   "stars": 235,
+   "forks": 12,
+   "prs_opened": 0,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "frankbria/ralph-claude-code",
+   "stars": 221,
+   "forks": 9,
+   "prs_opened": 0,
+   "issues_opened": 1
+  },
+  {
+   "repo_name": "DigitalPlatDev/FreeDomain",
+   "stars": 219,
+   "forks": 2,
+   "prs_opened": 0,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "clawdbot/clawdbot",
+   "stars": 216,
+   "forks": 46,
+   "prs_opened": 19,
+   "issues_opened": 12
+  },
+  {
+   "repo_name": "ZhuLinsen/daily_stock_analysis",
+   "stars": 215,
+   "forks": 226,
+   "prs_opened": 4,
+   "issues_opened": 7
+  },
+  {
+   "repo_name": "zoicware/RemoveWindowsAI",
+   "stars": 213,
+   "forks": 10,
+   "prs_opened": 0,
+   "issues_opened": 1
+  },
+  {
+   "repo_name": "kreuzberg-dev/kreuzberg",
+   "stars": 209,
+   "forks": 14,
+   "prs_opened": 2,
+   "issues_opened": 3
+  },
+  {
+   "repo_name": "snarktank/ralph",
+   "stars": 208,
+   "forks": 24,
+   "prs_opened": 2,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "teng-lin/notebooklm-py",
+   "stars": 207,
+   "forks": 11,
+   "prs_opened": 8,
+   "issues_opened": 2
+  },
+  {
+   "repo_name": "subsy/ralph-tui",
+   "stars": 206,
+   "forks": 22,
+   "prs_opened": 6,
+   "issues_opened": 4
+  },
+  {
+   "repo_name": "666ghj/MiroFish",
+   "stars": 205,
+   "forks": 27,
+   "prs_opened": 0,
+   "issues_opened": 2
+  },
+  {
+   "repo_name": "usememos/memos",
+   "stars": 201,
+   "forks": 20,
+   "prs_opened": 1,
+   "issues_opened": 2
+  },
+  {
+   "repo_name": "1rgs/nanocode",
+   "stars": 199,
+   "forks": 15,
+   "prs_opened": 0,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "github/spec-kit",
+   "stars": 199,
+   "forks": 13,
+   "prs_opened": 0,
+   "issues_opened": 1
+  },
+  {
+   "repo_name": "kepano/obsidian-skills",
+   "stars": 198,
+   "forks": 13,
+   "prs_opened": 0,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "n8n-io/n8n",
+   "stars": 195,
+   "forks": 43,
+   "prs_opened": 25,
+   "issues_opened": 7
+  },
+  {
+   "repo_name": "twitter/the-algorithm",
+   "stars": 195,
+   "forks": 26,
+   "prs_opened": 0,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "2025Emma/vibe-coding-cn",
+   "stars": 190,
+   "forks": 21,
+   "prs_opened": 0,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "DioxusLabs/dioxus",
+   "stars": 190,
+   "forks": 6,
+   "prs_opened": 0,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "Free-TV/IPTV",
+   "stars": 190,
+   "forks": 9,
+   "prs_opened": 1,
+   "issues_opened": 1
+  },
+  {
+   "repo_name": "glittercowboy/get-shit-done",
+   "stars": 190,
+   "forks": 20,
+   "prs_opened": 3,
+   "issues_opened": 2
+  },
+  {
+   "repo_name": "NoeFabris/opencode-antigravity-auth",
+   "stars": 189,
+   "forks": 13,
+   "prs_opened": 1,
+   "issues_opened": 4
+  },
+  {
+   "repo_name": "sindresorhus/awesome",
+   "stars": 188,
+   "forks": 12,
+   "prs_opened": 2,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "adam-maj/tiny-gpu",
+   "stars": 185,
+   "forks": 10,
+   "prs_opened": 2,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "icloud-photos-downloader/icloud_photos_downloader",
+   "stars": 185,
+   "forks": 10,
+   "prs_opened": 0,
+   "issues_opened": 1
+  },
+  {
+   "repo_name": "codecrafters-io/build-your-own-x",
+   "stars": 182,
+   "forks": 20,
+   "prs_opened": 1,
+   "issues_opened": 0
+  },
+  {
+   "repo_name": "kyutai-labs/pocket-tts",
+   "stars": 179,
+   "forks": 22,
+   "prs_opened": 2,
+   "issues_opened": 2
+  },
+  {
+   "repo_name": "zai-org/GLM-Image",
+   "stars": 171,
+   "forks": 4,
+   "prs_opened": 0,
+   "issues_opened": 3
+  }
+ ]
+}

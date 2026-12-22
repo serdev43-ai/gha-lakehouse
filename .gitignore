@@ -6,7 +6,7 @@
 *.pem
 
 # data
-data/
+/data/
 *.json.gz
 *.gz
 

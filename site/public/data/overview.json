@@ -1,0 +1,28 @@
+{
+ "meta": {
+  "window_start": "2026-01-13",
+  "data_as_of": "2026-01-14",
+  "days_observed": 2,
+  "sample_pct": 100,
+  "source": "local-spark",
+  "generated_at": "2026-12-22T07:50:59+00:00"
+ },
+ "daily": [
+  {
+   "event_date": "2026-01-13",
+   "active_repos": 852623,
+   "events": 3539866,
+   "bot_events": 1153534,
+   "stars": 103490,
+   "prs_merged": 75391
+  },
+  {
+   "event_date": "2026-01-14",
+   "active_repos": 839950,
+   "events": 3520419,
+   "bot_events": 1083847,
+   "stars": 96828,
+   "prs_merged": 78784
+  }
+ ]
+}
