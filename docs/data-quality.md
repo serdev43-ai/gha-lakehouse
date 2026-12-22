@@ -49,7 +49,7 @@ A contract has columns with Spark types, nullability, accepted values (with thei
 | `gha local pipeline` | stops the bronze → dq → silver → dq → gold → dq chain |
 | Lakeflow Job (Phase 7) | fails the task, so its dependants do not run |
 
-Dashboard queries for the DQ page (Phase 9), each tested against real tables in `test_dq_dashboard_queries_run`:
+Dashboard queries for the DQ page ([dashboard](dashboard.md)), each tested against real tables in `test_dq_dashboard_queries_run`:
 - [`dq_pass_rate_daily.sql`](../sql/dashboard/dq_pass_rate_daily.sql);
 - [`dq_failing_checks.sql`](../sql/dashboard/dq_failing_checks.sql);
 - [`dq_rescued_rate_hourly.sql`](../sql/dashboard/dq_rescued_rate_hourly.sql);

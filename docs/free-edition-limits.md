@@ -1,6 +1,6 @@
 # Databricks Free Edition: verified limits
 
-Each row records what the docs say and what we observed when we tried it. **"Tried"** is filled only from a real run, and the raw JSON reports live in [`docs/probes/`](probes/), produced by `make probe`.
+Each row records what the docs say and what we observed when we tried it. **"Tried"** is filled only from a real run, and the raw JSON reports live in `docs/probes/`, which `make probe` creates.
 
 Primary source: [Free Edition limitations](https://docs.databricks.com/aws/en/getting-started/free-edition-limitations). The page header says it was last updated on 2026-11-16, and we read it on 2026-12-18.
 
@@ -21,7 +21,8 @@ Primary source: [Free Edition limitations](https://docs.databricks.com/aws/en/ge
 | Authentication | Email OTP, Google or Microsoft sign-in. No SSO/SCIM | n/a | | | [limits][lim] |
 | Languages | R and Scala not supported (Python/SQL not listed explicitly) | not yet | | | [limits][lim] |
 | Databricks Apps | Max 3 per account. Auto-stop 24 h after start/update/redeploy | not planned | | | [limits][lim] |
-| AI/BI dashboards | Not mentioned | not yet | To test in Phase 9 | | |
+| AI/BI dashboards, as a bundle resource with `dataset_catalog` | Not mentioned | not yet | Definition is written and checked offline ([dashboard](dashboard.md)); to deploy with `make deploy-dev` | | |
+| Warehouse named `Serverless Starter Warehouse` | Not mentioned | not yet | The bundle looks it up by name; `BUNDLE_VAR_warehouse_id` overrides it | | |
 | File-arrival triggers | Not mentioned | not yet | To test in Phase 7 | | |
 | SQL alerts | Not mentioned | not yet | To test in Phase 8 | | |
 | System tables (`system.billing.usage`, `system.lakeflow.*`, `system.access.table_lineage`) | Not mentioned | not yet | To test in Phases 2, 7 and 8 | | |
