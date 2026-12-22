@@ -69,3 +69,40 @@ jobs:
             junit.xml
             coverage.xml
           if-no-files-found: ignore
+
+  site:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: typecheck and build
+        run: npm run build
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: playwright (smoke, axe, phone width)
+        run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-traces
+          path: site/test-results
+          if-no-files-found: ignore
+
+  links:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # Offline: files and anchors inside the repo. External sites must not break a pull request.
+      - uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --include-fragments --no-progress README.md CHANGELOG.md "docs/**/*.md"
+          fail: true
