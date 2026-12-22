@@ -7,6 +7,7 @@ bundle:
 include:
   - resources/*.yml
   - resources/jobs/*.yml
+  - resources/dashboards/*.yml
 
 artifacts:
   gha_wheel:
@@ -34,6 +35,11 @@ variables:
   environment_version:
     description: Serverless environment version for job tasks (docs, 2026-12-09 - 6 is the latest)
     default: "6"
+
+  warehouse_id:
+    description: SQL warehouse of the dashboard (override with BUNDLE_VAR_warehouse_id)
+    lookup:
+      warehouse: Serverless Starter Warehouse
 
 targets:
   dev:

@@ -1,0 +1,2082 @@
+{
+  "datasets": [
+    {
+      "name": "bus_factor_watchlist",
+      "displayName": "bus_factor_watchlist",
+      "query": "-- Contributors page (Q6): active repos (>= 5 humans) where one or two people do half of the work.\nSELECT\n  r.repo_name,\n  b.as_of_date,\n  b.bus_factor,\n  b.top_contributor_share,\n  b.contributions,\n  b.human_contributors\nFROM gold.mart_bus_factor AS b\nJOIN gold.dim_repo AS r ON r.repo_id = b.repo_id AND r.is_current\nWHERE b.as_of_date = (SELECT max(as_of_date) FROM gold.mart_bus_factor)\n  AND b.human_contributors >= 5\n  AND b.bus_factor <= 2\nORDER BY b.contributions DESC, r.repo_name\nLIMIT 200"
+    },
+    {
+      "name": "cohorts_global",
+      "displayName": "cohorts_global",
+      "query": "-- Contributors page (Q4): retention of global cohorts. Aggregates only, no person is listed.\nSELECT\n  date_format(cohort_month, 'yyyy-MM') AS cohort,\n  months_since_first,\n  retained,\n  cohort_size,\n  rate\nFROM gold.mart_contributor_cohorts\nWHERE scope = 'global'\nORDER BY cohort, months_since_first"
+    },
+    {
+      "name": "dq_failing_checks",
+      "displayName": "dq_failing_checks",
+      "query": "-- DQ page: failed checks of the latest run of each layer, blocking (error) first.\nWITH latest AS (\n  SELECT layer, max(ts) AS ts FROM ops.dq_results GROUP BY layer\n)\nSELECT r.layer, r.`table`, r.`check`, r.severity, r.observed, r.threshold, r.details, r.run_id, r.ts\nFROM ops.dq_results AS r\nJOIN latest AS l ON r.layer = l.layer AND r.ts = l.ts\nWHERE r.status = 'fail'\nORDER BY CASE r.severity WHEN 'error' THEN 0 ELSE 1 END, r.layer, r.`table`, r.`check`"
+    },
+    {
+      "name": "dq_missing_hours",
+      "displayName": "dq_missing_hours",
+      "query": "-- DQ page: hours between the first and the last landed hour that have no bronze rows.\n-- _source_hour is 'YYYY-MM-DD-H' (GH Archive file name, hour not zero-padded).\nWITH landed AS (\n  SELECT DISTINCT\n    to_timestamp(\n      concat(substr(_source_hour, 1, 10), ' ', lpad(substring_index(_source_hour, '-', -1), 2, '0')),\n      'yyyy-MM-dd HH'\n    ) AS hour_ts\n  FROM bronze.gha_events\n),\nexpected AS (\n  SELECT explode(sequence(min(hour_ts), max(hour_ts), INTERVAL 1 HOUR)) AS hour_ts FROM landed\n)\nSELECT\n  date_format(e.hour_ts, 'yyyy-MM-dd') || '-' || cast(hour(e.hour_ts) AS STRING) AS missing_hour,\n  e.hour_ts\nFROM expected AS e\nLEFT ANTI JOIN landed AS l ON e.hour_ts = l.hour_ts\nORDER BY e.hour_ts"
+    },
+    {
+      "name": "dq_pass_rate_daily",
+      "displayName": "dq_pass_rate_daily",
+      "query": "-- DQ page: pass rate per day and layer (skipped checks are not counted as passed or failed).\n-- Unqualified names: run with the target catalog as the default (dashboard dataset / USE CATALOG).\nSELECT\n  date(ts) AS day,\n  layer,\n  count(*) AS checks,\n  sum(CASE WHEN status = 'pass' THEN 1 ELSE 0 END) AS passed,\n  sum(CASE WHEN status = 'fail' THEN 1 ELSE 0 END) AS failed,\n  round(avg(CASE WHEN status = 'pass' THEN 1.0 WHEN status = 'fail' THEN 0.0 END), 4) AS pass_rate,\n  sum(CASE WHEN status = 'fail' AND severity = 'error' THEN 1 ELSE 0 END) AS blocking_failures\nFROM ops.dq_results\nGROUP BY date(ts), layer\nORDER BY day, layer"
+    },
+    {
+      "name": "dq_rescued_rate_hourly",
+      "displayName": "dq_rescued_rate_hourly",
+      "query": "-- DQ page: share of bronze rows with Auto Loader rescued data, per landed hour.\nSELECT\n  _source_hour AS hour,\n  count(*) AS rows,\n  sum(CASE WHEN _rescued_data IS NOT NULL THEN 1 ELSE 0 END) AS rescued_rows,\n  round(avg(CASE WHEN _rescued_data IS NOT NULL THEN 1.0 ELSE 0.0 END), 6) AS rescued_rate\nFROM bronze.gha_events\nGROUP BY _source_hour\nORDER BY min(_ingested_at), _source_hour"
+    },
+    {
+      "name": "freshness",
+      "displayName": "freshness",
+      "query": "-- Overview page: newest event and load per layer against the SLA (docs/observability.md).\nSELECT layer, max_event_time, last_success, event_lag_hours, load_lag_hours, sla_hours, is_stale\nFROM ops.v_freshness\nORDER BY layer"
+    },
+    {
+      "name": "language_weekly",
+      "displayName": "language_weekly",
+      "query": "-- Languages page (Q5): weekly share among repos whose language is known, top 8 languages.\n-- `known_share` is the part of all human events those repos cover (ADR-0005: low without enrichment).\nWITH known AS (\n  SELECT language, week, events, repos FROM gold.mart_language_trends WHERE language <> 'unknown'\n),\ntop AS (\n  SELECT language FROM known GROUP BY language ORDER BY sum(events) DESC, language LIMIT 8\n),\ntotals AS (\n  SELECT\n    week,\n    sum(CASE WHEN language <> 'unknown' THEN events ELSE 0 END) AS known_events,\n    sum(events) AS all_events\n  FROM gold.mart_language_trends\n  GROUP BY week\n)\nSELECT\n  k.language,\n  k.week,\n  k.events,\n  k.repos,\n  round(k.events / t.known_events, 4) AS share_of_known,\n  round(t.known_events / t.all_events, 4) AS known_share\nFROM known AS k\nJOIN top ON top.language = k.language\nJOIN totals AS t ON t.week = k.week\nORDER BY k.week, k.events DESC"
+    },
+    {
+      "name": "overview_daily",
+      "displayName": "overview_daily",
+      "query": "-- Overview page: one row per day. Bots are counted separately, never dropped silently (Q2, Q7).\nSELECT\n  event_date,\n  count(*) AS active_repos,\n  sum(events) AS events,\n  sum(human_events) AS human_events,\n  sum(bot_events) AS bot_events,\n  round(sum(bot_events) / sum(events), 4) AS bot_share,\n  sum(stars) AS stars,\n  sum(prs_merged) AS prs_merged\nFROM gold.fct_repo_daily_activity\nGROUP BY event_date\nORDER BY event_date"
+    },
+    {
+      "name": "pr_merge_repos",
+      "displayName": "pr_merge_repos",
+      "query": "-- PR health page (Q3): repos with at least 10 merged PRs in the latest week of the mart.\nSELECT r.repo_name, m.week, m.n_merged, m.median_hours, m.p90_hours\nFROM gold.mart_pr_time_to_merge AS m\nJOIN gold.dim_repo AS r ON r.repo_id = m.repo_id AND r.is_current\nWHERE m.scope = 'repo'\n  AND m.n_merged >= 10\n  AND m.week = (SELECT max(week) FROM gold.mart_pr_time_to_merge)\nORDER BY m.median_hours DESC, r.repo_name\nLIMIT 200"
+    },
+    {
+      "name": "pr_merge_weekly",
+      "displayName": "pr_merge_weekly",
+      "query": "-- PR health page (Q3): weekly trend over all repos. Left-censored PRs (opened before the window)\n-- have no time to merge and are left out, as in mart_pr_time_to_merge.\nSELECT\n  cast(date_trunc('week', merged_at) AS DATE) AS week,\n  count(*) AS merged_prs,\n  percentile_approx(time_to_merge_hours, 0.5, 10000) AS median_hours,\n  percentile_approx(time_to_merge_hours, 0.9, 10000) AS p90_hours\nFROM gold.fct_pull_request\nWHERE is_merged AND NOT is_left_censored AND time_to_merge_hours IS NOT NULL\nGROUP BY 1\nORDER BY 1"
+    },
+    {
+      "name": "repo_daily",
+      "displayName": "repo_daily",
+      "query": "-- Repo drill-down page (Q2): daily activity of the 500 most active repos (by human events).\nWITH top AS (\n  SELECT repo_id\n  FROM gold.fct_repo_daily_activity\n  GROUP BY repo_id\n  ORDER BY sum(human_events) DESC, repo_id\n  LIMIT 500\n)\nSELECT\n  r.repo_name,\n  f.event_date,\n  f.pushes,\n  f.prs_opened,\n  f.prs_merged,\n  f.issues_opened,\n  f.issues_closed,\n  f.stars,\n  f.forks,\n  f.unique_human_actors\nFROM gold.fct_repo_daily_activity AS f\nJOIN top AS t ON t.repo_id = f.repo_id\nJOIN gold.dim_repo AS r ON r.repo_id = f.repo_id AND r.is_current"
+    },
+    {
+      "name": "trending_daily_stars",
+      "displayName": "trending_daily_stars",
+      "query": "-- Trending page (Q1): daily stars of the current top 8, for the line chart next to the table.\nWITH top AS (\n  SELECT repo_id\n  FROM gold.mart_trending_repos\n  WHERE as_of_date = (SELECT max(as_of_date) FROM gold.mart_trending_repos) AND `rank` <= 8\n)\nSELECT r.repo_name, f.event_date, f.stars\nFROM gold.fct_repo_daily_activity AS f\nJOIN top AS t ON t.repo_id = f.repo_id\nJOIN gold.dim_repo AS r ON r.repo_id = f.repo_id AND r.is_current\nORDER BY r.repo_name, f.event_date"
+    },
+    {
+      "name": "trending_repos",
+      "displayName": "trending_repos",
+      "query": "-- Trending page (Q1): the latest as_of_date of the mart. Empty until the window has 34 days of history.\nSELECT\n  t.`rank`,\n  r.repo_name,\n  t.as_of_date,\n  t.stars_7d,\n  t.stars_prev_7d,\n  t.velocity,\n  t.growth_ratio,\n  t.z_score\nFROM gold.mart_trending_repos AS t\nJOIN gold.dim_repo AS r ON r.repo_id = t.repo_id AND r.is_current\nWHERE t.as_of_date = (SELECT max(as_of_date) FROM gold.mart_trending_repos)\n  AND t.`rank` <= 50\nORDER BY t.`rank`"
+    }
+  ],
+  "pages": [
+    {
+      "name": "d4b1ea57",
+      "displayName": "Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "0503b054",
+            "textbox_spec": "# OSS Ecosystem Pulse\nGitHub public events (GH Archive), repo-hash sample. Human metrics exclude bots; the sample percent is in the project README."
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "df23980c",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "overview_daily",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`events`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Events in the window"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Events in the window"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "ac1775fb",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "overview_daily",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "MAX(`active_repos`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Active repos, best day"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Active repos, best day"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "bdde6fde",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "overview_daily",
+                  "fields": [
+                    {
+                      "name": "value",
+                      "expression": "SUM(`bot_events`) / SUM(`events`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "value",
+                  "displayName": "Bot share"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Bot share"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 1,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "db947ed6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "overview_daily",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    },
+                    {
+                      "name": "sum(events)",
+                      "expression": "SUM(`events`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "event_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Day",
+                  "axis": {
+                    "title": "Day"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(events)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Events",
+                  "axis": {
+                    "title": "Events"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Events per day"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "7bd1bde2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "overview_daily",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    },
+                    {
+                      "name": "sum(bot_share)",
+                      "expression": "SUM(`bot_share`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "event_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Day",
+                  "axis": {
+                    "title": "Day"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(bot_share)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Share",
+                  "axis": {
+                    "title": "Share"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Bot share per day"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "9aca75b5",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "freshness",
+                  "fields": [
+                    {
+                      "name": "layer",
+                      "expression": "`layer`"
+                    },
+                    {
+                      "name": "max_event_time",
+                      "expression": "`max_event_time`"
+                    },
+                    {
+                      "name": "last_success",
+                      "expression": "`last_success`"
+                    },
+                    {
+                      "name": "load_lag_hours",
+                      "expression": "`load_lag_hours`"
+                    },
+                    {
+                      "name": "sla_hours",
+                      "expression": "`sla_hours`"
+                    },
+                    {
+                      "name": "is_stale",
+                      "expression": "`is_stale`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "layer",
+                    "displayName": "Layer",
+                    "title": "Layer",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100000,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  },
+                  {
+                    "fieldName": "max_event_time",
+                    "displayName": "Newest event",
+                    "title": "Newest event",
+                    "type": "date",
+                    "displayAs": "datetime",
+                    "alignContent": "left",
+                    "order": 100001,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "dateTimeFormat": "YYYY-MM-DD"
+                  },
+                  {
+                    "fieldName": "last_success",
+                    "displayName": "Last successful load",
+                    "title": "Last successful load",
+                    "type": "date",
+                    "displayAs": "datetime",
+                    "alignContent": "left",
+                    "order": 100002,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "dateTimeFormat": "YYYY-MM-DD"
+                  },
+                  {
+                    "fieldName": "load_lag_hours",
+                    "displayName": "Load lag, h",
+                    "title": "Load lag, h",
+                    "type": "float",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100003,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0.00"
+                  },
+                  {
+                    "fieldName": "sla_hours",
+                    "displayName": "SLA, h",
+                    "title": "SLA, h",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100004,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "is_stale",
+                    "displayName": "Stale",
+                    "title": "Stale",
+                    "type": "boolean",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100005,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Freshness per layer"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 4
+          }
+        }
+      ]
+    },
+    {
+      "name": "5e1a0ebc",
+      "displayName": "Trending",
+      "layout": [
+        {
+          "widget": {
+            "name": "91c87ad0",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "trending_repos",
+                  "fields": [
+                    {
+                      "name": "rank",
+                      "expression": "`rank`"
+                    },
+                    {
+                      "name": "repo_name",
+                      "expression": "`repo_name`"
+                    },
+                    {
+                      "name": "stars_7d",
+                      "expression": "`stars_7d`"
+                    },
+                    {
+                      "name": "stars_prev_7d",
+                      "expression": "`stars_prev_7d`"
+                    },
+                    {
+                      "name": "velocity",
+                      "expression": "`velocity`"
+                    },
+                    {
+                      "name": "z_score",
+                      "expression": "`z_score`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "rank",
+                    "displayName": "#",
+                    "title": "#",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100000,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "repo_name",
+                    "displayName": "Repo",
+                    "title": "Repo",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100001,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  },
+                  {
+                    "fieldName": "stars_7d",
+                    "displayName": "Stars 7d",
+                    "title": "Stars 7d",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100002,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "stars_prev_7d",
+                    "displayName": "Previous 7d",
+                    "title": "Previous 7d",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100003,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "velocity",
+                    "displayName": "Velocity",
+                    "title": "Velocity",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100004,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "z_score",
+                    "displayName": "z-score",
+                    "title": "z-score",
+                    "type": "float",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100005,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0.00"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Q1: star velocity, last 7 days vs the 7 before"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 10
+          }
+        },
+        {
+          "widget": {
+            "name": "fb7d6ef4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "trending_daily_stars",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    },
+                    {
+                      "name": "sum(stars)",
+                      "expression": "SUM(`stars`)"
+                    },
+                    {
+                      "name": "repo_name",
+                      "expression": "`repo_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "event_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Day",
+                  "axis": {
+                    "title": "Day"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(stars)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Stars",
+                  "axis": {
+                    "title": "Stars"
+                  }
+                },
+                "color": {
+                  "fieldName": "repo_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "repo_name"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Daily stars of the top 8"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 10
+          }
+        }
+      ]
+    },
+    {
+      "name": "1cc42de2",
+      "displayName": "Repo drill-down",
+      "layout": [
+        {
+          "widget": {
+            "name": "11ccd658",
+            "queries": [
+              {
+                "name": "repo_daily_repo_name",
+                "query": {
+                  "datasetName": "repo_daily",
+                  "fields": [
+                    {
+                      "name": "repo_name",
+                      "expression": "`repo_name`"
+                    },
+                    {
+                      "name": "repo_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "repo_name",
+                    "displayName": "repo_name",
+                    "queryName": "repo_daily_repo_name"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Repo (500 most active)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 1
+          }
+        },
+        {
+          "widget": {
+            "name": "a95c2100",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "repo_daily",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    },
+                    {
+                      "name": "sum(pushes)",
+                      "expression": "SUM(`pushes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "event_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Day",
+                  "axis": {
+                    "title": "Day"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(pushes)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Pushes",
+                  "axis": {
+                    "title": "Pushes"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Q2: pushes per day"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 1,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "7a6307e9",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "repo_daily",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    },
+                    {
+                      "name": "sum(prs_merged)",
+                      "expression": "SUM(`prs_merged`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "event_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Day",
+                  "axis": {
+                    "title": "Day"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(prs_merged)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "PRs",
+                  "axis": {
+                    "title": "PRs"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "PRs merged per day"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 1,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "0035c8b5",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "repo_daily",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    },
+                    {
+                      "name": "sum(stars)",
+                      "expression": "SUM(`stars`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "event_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Day",
+                  "axis": {
+                    "title": "Day"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(stars)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Stars",
+                  "axis": {
+                    "title": "Stars"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Stars per day"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "960f6e86",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "repo_daily",
+                  "fields": [
+                    {
+                      "name": "repo_name",
+                      "expression": "`repo_name`"
+                    },
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    },
+                    {
+                      "name": "prs_opened",
+                      "expression": "`prs_opened`"
+                    },
+                    {
+                      "name": "issues_opened",
+                      "expression": "`issues_opened`"
+                    },
+                    {
+                      "name": "issues_closed",
+                      "expression": "`issues_closed`"
+                    },
+                    {
+                      "name": "forks",
+                      "expression": "`forks`"
+                    },
+                    {
+                      "name": "unique_human_actors",
+                      "expression": "`unique_human_actors`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "repo_name",
+                    "displayName": "Repo",
+                    "title": "Repo",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100000,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  },
+                  {
+                    "fieldName": "event_date",
+                    "displayName": "Day",
+                    "title": "Day",
+                    "type": "date",
+                    "displayAs": "datetime",
+                    "alignContent": "left",
+                    "order": 100001,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "dateTimeFormat": "YYYY-MM-DD"
+                  },
+                  {
+                    "fieldName": "prs_opened",
+                    "displayName": "PRs opened",
+                    "title": "PRs opened",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100002,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "issues_opened",
+                    "displayName": "Issues opened",
+                    "title": "Issues opened",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100003,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "issues_closed",
+                    "displayName": "Issues closed",
+                    "title": "Issues closed",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100004,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "forks",
+                    "displayName": "Forks",
+                    "title": "Forks",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100005,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "unique_human_actors",
+                    "displayName": "People",
+                    "title": "People",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100006,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Daily activity"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 7,
+            "width": 3,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "de5049d5",
+      "displayName": "PR health",
+      "layout": [
+        {
+          "widget": {
+            "name": "9e1ac127",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "pr_merge_weekly",
+                  "fields": [
+                    {
+                      "name": "week",
+                      "expression": "`week`"
+                    },
+                    {
+                      "name": "sum(median_hours)",
+                      "expression": "SUM(`median_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "week",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Week",
+                  "axis": {
+                    "title": "Week"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(median_hours)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Hours",
+                  "axis": {
+                    "title": "Hours"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Q3: median hours to merge"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "4190770c",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "pr_merge_weekly",
+                  "fields": [
+                    {
+                      "name": "week",
+                      "expression": "`week`"
+                    },
+                    {
+                      "name": "sum(p90_hours)",
+                      "expression": "SUM(`p90_hours`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "week",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Week",
+                  "axis": {
+                    "title": "Week"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(p90_hours)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Hours",
+                  "axis": {
+                    "title": "Hours"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Q3: p90 hours to merge"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "c64cc3eb",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "pr_merge_repos",
+                  "fields": [
+                    {
+                      "name": "repo_name",
+                      "expression": "`repo_name`"
+                    },
+                    {
+                      "name": "n_merged",
+                      "expression": "`n_merged`"
+                    },
+                    {
+                      "name": "median_hours",
+                      "expression": "`median_hours`"
+                    },
+                    {
+                      "name": "p90_hours",
+                      "expression": "`p90_hours`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "repo_name",
+                    "displayName": "Repo",
+                    "title": "Repo",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100000,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  },
+                  {
+                    "fieldName": "n_merged",
+                    "displayName": "Merged PRs",
+                    "title": "Merged PRs",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100001,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "median_hours",
+                    "displayName": "Median, h",
+                    "title": "Median, h",
+                    "type": "float",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100002,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0.00"
+                  },
+                  {
+                    "fieldName": "p90_hours",
+                    "displayName": "p90, h",
+                    "title": "p90, h",
+                    "type": "float",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100003,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0.00"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Repos with 10+ merged PRs in the latest week"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "350ad433",
+      "displayName": "Contributors",
+      "layout": [
+        {
+          "widget": {
+            "name": "ec28ee5c",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cohorts_global",
+                  "fields": [
+                    {
+                      "name": "months_since_first",
+                      "expression": "`months_since_first`"
+                    },
+                    {
+                      "name": "cohort",
+                      "expression": "`cohort`"
+                    },
+                    {
+                      "name": "sum(rate)",
+                      "expression": "SUM(`rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "heatmap",
+              "encodings": {
+                "x": {
+                  "fieldName": "months_since_first",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "months_since_first"
+                },
+                "y": {
+                  "fieldName": "cohort",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "cohort"
+                },
+                "color": {
+                  "fieldName": "sum(rate)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "rate"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Q4: share of a monthly cohort still contributing"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "72c77d65",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "bus_factor_watchlist",
+                  "fields": [
+                    {
+                      "name": "repo_name",
+                      "expression": "`repo_name`"
+                    },
+                    {
+                      "name": "bus_factor",
+                      "expression": "`bus_factor`"
+                    },
+                    {
+                      "name": "top_contributor_share",
+                      "expression": "`top_contributor_share`"
+                    },
+                    {
+                      "name": "human_contributors",
+                      "expression": "`human_contributors`"
+                    },
+                    {
+                      "name": "contributions",
+                      "expression": "`contributions`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "repo_name",
+                    "displayName": "Repo",
+                    "title": "Repo",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100000,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  },
+                  {
+                    "fieldName": "bus_factor",
+                    "displayName": "Bus factor",
+                    "title": "Bus factor",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100001,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "top_contributor_share",
+                    "displayName": "Top contributor share",
+                    "title": "Top contributor share",
+                    "type": "float",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100002,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0.00"
+                  },
+                  {
+                    "fieldName": "human_contributors",
+                    "displayName": "People",
+                    "title": "People",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100003,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "contributions",
+                    "displayName": "Contributions",
+                    "title": "Contributions",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100004,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Q6: active repos where one or two people do half of the work"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 8
+          }
+        }
+      ]
+    },
+    {
+      "name": "318655ce",
+      "displayName": "Languages",
+      "layout": [
+        {
+          "widget": {
+            "name": "05d9087e",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "language_weekly",
+                  "fields": [
+                    {
+                      "name": "week",
+                      "expression": "`week`"
+                    },
+                    {
+                      "name": "sum(share_of_known)",
+                      "expression": "SUM(`share_of_known`)"
+                    },
+                    {
+                      "name": "language",
+                      "expression": "`language`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "week",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Week",
+                  "axis": {
+                    "title": "Week"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(share_of_known)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Share",
+                  "axis": {
+                    "title": "Share"
+                  }
+                },
+                "color": {
+                  "fieldName": "language",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "language"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Q5: weekly share among repos with a known language"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "d24ed0b9",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "language_weekly",
+                  "fields": [
+                    {
+                      "name": "week",
+                      "expression": "`week`"
+                    },
+                    {
+                      "name": "language",
+                      "expression": "`language`"
+                    },
+                    {
+                      "name": "events",
+                      "expression": "`events`"
+                    },
+                    {
+                      "name": "repos",
+                      "expression": "`repos`"
+                    },
+                    {
+                      "name": "share_of_known",
+                      "expression": "`share_of_known`"
+                    },
+                    {
+                      "name": "known_share",
+                      "expression": "`known_share`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "week",
+                    "displayName": "Week",
+                    "title": "Week",
+                    "type": "date",
+                    "displayAs": "datetime",
+                    "alignContent": "left",
+                    "order": 100000,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "dateTimeFormat": "YYYY-MM-DD"
+                  },
+                  {
+                    "fieldName": "language",
+                    "displayName": "Language",
+                    "title": "Language",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100001,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  },
+                  {
+                    "fieldName": "events",
+                    "displayName": "Human events",
+                    "title": "Human events",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100002,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "repos",
+                    "displayName": "Repos",
+                    "title": "Repos",
+                    "type": "integer",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100003,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0"
+                  },
+                  {
+                    "fieldName": "share_of_known",
+                    "displayName": "Share",
+                    "title": "Share",
+                    "type": "float",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100004,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0.00"
+                  },
+                  {
+                    "fieldName": "known_share",
+                    "displayName": "Known share",
+                    "title": "Known share",
+                    "type": "float",
+                    "displayAs": "number",
+                    "alignContent": "right",
+                    "order": 100005,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": false,
+                    "numberFormat": "0,0.00"
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Weekly numbers (known share = how much activity has a language at all)"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ]
+    },
+    {
+      "name": "ebeb7835",
+      "displayName": "Data quality",
+      "layout": [
+        {
+          "widget": {
+            "name": "6f0f2f82",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dq_pass_rate_daily",
+                  "fields": [
+                    {
+                      "name": "day",
+                      "expression": "`day`"
+                    },
+                    {
+                      "name": "sum(pass_rate)",
+                      "expression": "SUM(`pass_rate`)"
+                    },
+                    {
+                      "name": "layer",
+                      "expression": "`layer`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "day",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Day",
+                  "axis": {
+                    "title": "Day"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(pass_rate)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Pass rate",
+                  "axis": {
+                    "title": "Pass rate"
+                  }
+                },
+                "color": {
+                  "fieldName": "layer",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "layer"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Pass rate per layer"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "db8d7576",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dq_rescued_rate_hourly",
+                  "fields": [
+                    {
+                      "name": "hour",
+                      "expression": "`hour`"
+                    },
+                    {
+                      "name": "sum(rescued_rows)",
+                      "expression": "SUM(`rescued_rows`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "hour",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "Hour",
+                  "axis": {
+                    "title": "Hour"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(rescued_rows)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Rows",
+                  "axis": {
+                    "title": "Rows"
+                  }
+                }
+              },
+              "mark": {
+                "colors": [
+                  "#257de0"
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Rows with rescued data per landed hour"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "9abc12c3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dq_failing_checks",
+                  "fields": [
+                    {
+                      "name": "layer",
+                      "expression": "`layer`"
+                    },
+                    {
+                      "name": "table",
+                      "expression": "`table`"
+                    },
+                    {
+                      "name": "check",
+                      "expression": "`check`"
+                    },
+                    {
+                      "name": "severity",
+                      "expression": "`severity`"
+                    },
+                    {
+                      "name": "details",
+                      "expression": "`details`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "layer",
+                    "displayName": "Layer",
+                    "title": "Layer",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100000,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  },
+                  {
+                    "fieldName": "table",
+                    "displayName": "Table",
+                    "title": "Table",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100001,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  },
+                  {
+                    "fieldName": "check",
+                    "displayName": "Check",
+                    "title": "Check",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100002,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  },
+                  {
+                    "fieldName": "severity",
+                    "displayName": "Severity",
+                    "title": "Severity",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100003,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  },
+                  {
+                    "fieldName": "details",
+                    "displayName": "Details",
+                    "title": "Details",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100004,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Failed checks of the latest run"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "2d17f418",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "dq_missing_hours",
+                  "fields": [
+                    {
+                      "name": "missing_hour",
+                      "expression": "`missing_hour`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 1,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "missing_hour",
+                    "displayName": "Hour",
+                    "title": "Hour",
+                    "type": "string",
+                    "displayAs": "string",
+                    "alignContent": "left",
+                    "order": 100000,
+                    "visible": true,
+                    "allowHTML": false,
+                    "allowSearch": true
+                  }
+                ]
+              },
+              "invisibleColumns": [],
+              "allowHTMLByDefault": false,
+              "itemsPerPage": 25,
+              "paginationSize": "default",
+              "condensed": true,
+              "withRowNumber": false,
+              "frame": {
+                "showTitle": true,
+                "title": "Missing hours"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 6,
+            "width": 2,
+            "height": 6
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+# AI/BI dashboard. The .lvdash.json is generated from sql/dashboard/*.sql: `gha build-dashboard`.
+# Queries name <schema>.<table>; the catalog comes from the target, so dev and prod share one file.
+resources:
+  dashboards:
+    oss_ecosystem:
+      display_name: OSS Ecosystem Pulse (${bundle.target})
+      file_path: ./oss_ecosystem.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: gold
