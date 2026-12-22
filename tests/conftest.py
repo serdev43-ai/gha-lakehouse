@@ -61,7 +61,12 @@ def spark(tmp_path_factory: pytest.TempPathFactory) -> Iterator[SparkSession]:
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.warehouse.dir", str(warehouse))
         .config("spark.ui.enabled", "false")
-        .config("spark.driver.memory", "1g")
+        # One JVM serves the whole suite: 1g ran out of memory, and the finished queries and
+        # stages Spark keeps for its UI (even when it is disabled) only add to the heap.
+        .config("spark.driver.memory", "2g")
+        .config("spark.sql.ui.retainedExecutions", "5")
+        .config("spark.ui.retainedJobs", "20")
+        .config("spark.ui.retainedStages", "20")
         .config("spark.databricks.delta.snapshotPartitions", "2")
     )
     session = configure_spark_with_delta_pip(builder).getOrCreate()
