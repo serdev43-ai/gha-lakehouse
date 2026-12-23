@@ -35,7 +35,8 @@ Free Edition compute is quota-limited, so a gold run must not rescan the whole w
 - **Trending (Q1):**
   - stars in `[d-6, d]` versus `[d-13, d-7]`;
   - a z-score against the 28 days before the week;
-  - only for days with 34 days of window history, and repos with at least `trending_min_stars_7d` stars (default 20).
+  - only for days with 34 days of loaded history. The calendar is cut to the days that have data (`observed_dates`): the configured window starts earlier than a short load, and the first `dev` run reported growth from zero because of it (2026-12-23). Bus factor uses the same calendar;
+  - only for repos with at least `trending_min_stars_7d` stars (default 20).
   - The baseline assumes the window is fully ingested: an un-ingested day counts as zero stars.
 - **Bus factor (Q6):** the smallest number of humans covering ≥ 50 % of contributions in the trailing 90 days. Repos with fewer than 10 contributions are omitted. It is computed for Sundays and the last day of the window.
 

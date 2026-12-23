@@ -30,13 +30,30 @@ def _day_num(col: str) -> Column:
     return F.datediff(F.col(col), F.to_date(F.lit("1970-01-01")))
 
 
+def observed_dates(dates: DataFrame, daily: DataFrame) -> DataFrame:
+    """The calendar cut to [first, last] day that has data.
+
+    The configured window can start before the first loaded day and end after the last one. Marts
+    with an as_of_date must not count those days as history or report on days nobody has seen.
+    """
+    from pyspark.sql import functions as F
+
+    seen = daily.agg(F.min("event_date").alias("lo"), F.max("event_date").alias("hi"))
+    return (
+        dates.crossJoin(F.broadcast(seen))
+        .where((F.col("date") >= F.col("lo")) & (F.col("date") <= F.col("hi")))
+        .drop("lo", "hi")
+    )
+
+
 def mart_trending_repos(daily: DataFrame, dates: DataFrame, cfg: MartConfig) -> DataFrame:
     """Grain: repo_id x as_of_date. Q1.
 
     stars_7d = stars in [d-6, d]; stars_prev_7d = [d-13, d-7]; velocity = difference;
     growth = (stars_7d + 1) / (stars_prev_7d + 1); z-score of the last 7-day mean against the
     mean/std of daily stars over the 28 days before that week ([d-34, d-7]).
-    Only as_of_dates with 34 days of history in the window are emitted (no partial baselines).
+    Only as_of_dates with 34 days of history are emitted (no partial baselines); `dates` must be
+    cut with observed_dates() first.
     """
     from pyspark.sql import Window
     from pyspark.sql import functions as F
@@ -229,7 +246,7 @@ def mart_contributor_cohorts(contrib: DataFrame, cfg: MartConfig) -> DataFrame:
 def mart_bus_factor(
     activity: DataFrame, prs: DataFrame, dates: DataFrame, cfg: MartConfig
 ) -> DataFrame:
-    """Grain: repo_id x as_of_date (week ends + last day of the window). Q6.
+    """Grain: repo_id x as_of_date (week ends + last day with data). Q6.
 
     Contributions in the trailing window = pushes by the pusher + merged PRs by their author
     (humans only). bus_factor = smallest number of humans covering >= 50 % of them; only repos

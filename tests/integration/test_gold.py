@@ -275,6 +275,23 @@ def test_metrics_match_hand_computed(spark: SparkSession, layout: Layout) -> Non
     assert one(ttm, f"repo_id = {ACME} AND week = DATE'2026-01-05'").n_merged == 2
 
 
+def test_short_load_inside_a_long_window(spark: SparkSession) -> None:
+    """Three loaded days in a two-month window: no baseline, and no dates after the last event."""
+    from gha_lakehouse.gold.marts import mart_trending_repos, observed_dates
+
+    first = date(2026, 1, 1)
+    dates = spark.createDataFrame([(first + timedelta(days=i),) for i in range(59)], "date DATE")
+    loaded = [date(2026, 2, 10) + timedelta(days=i) for i in range(3)]
+    daily = spark.createDataFrame(
+        [(BETA, day, 30) for day in loaded], "repo_id BIGINT, event_date DATE, stars BIGINT"
+    )
+    seen = observed_dates(dates, daily)
+    assert sorted(r.date for r in seen.collect()) == loaded
+    assert mart_trending_repos(daily, seen, CFG).count() == 0
+    # the uncut calendar reports "growth" from zero, on days with no data as well
+    assert mart_trending_repos(daily, dates, CFG).count() > 0
+
+
 GOLD_TABLES = (
     "dim_date",
     "dim_event_type",

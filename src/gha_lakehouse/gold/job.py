@@ -144,7 +144,7 @@ def _build_marts(
     prs = read_table(spark, out.t("fct_pull_request"))
     contrib = read_table(spark, out.t("fct_contributor_monthly"))
     repos = read_table(spark, out.t("dim_repo"))
-    dates = read_table(spark, out.t("dim_date"))
+    dates = marts.observed_dates(read_table(spark, out.t("dim_date")), daily)
     activity = _activity(s, s["events_core"])
     _write(marts.mart_trending_repos(daily, dates, cfg), out.t("mart_trending_repos"))
     _write(marts.mart_pr_time_to_merge(prs, repos), out.t("mart_pr_time_to_merge"))
