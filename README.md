@@ -2,6 +2,8 @@
 
 [![ci](https://github.com/serdev43-ai/gha-lakehouse/actions/workflows/ci.yml/badge.svg)](https://github.com/serdev43-ai/gha-lakehouse/actions/workflows/ci.yml)
 
+**[Live site](https://serdev43-ai.github.io/gha-lakehouse/)** · [Databricks dashboard](docs/dashboard.md) · [Data model](docs/data-model.md) · [Runbook](docs/runbook.md)
+
 A medallion lakehouse that turns the public GitHub event history ([GH Archive](https://www.gharchive.org/)) into a star schema answering seven questions about open-source projects. It is built for **Databricks Free Edition** (Unity Catalog, Delta Lake, Auto Loader, Lakeflow Jobs, Asset Bundles), runs locally in Docker with the same transforms, and costs **$0**.
 
 > **Where it stands.** The pipeline runs on **Databricks Free Edition** (`dev`): one full week of GitHub, 12–18 January 2026, at a 5 % sample. That is 1 098 991 events, the same number in bronze, silver and gold, with all 61 blocking checks passed. The run that added 163 of the 168 hours took 9 min 22 s. The 90-day backfill, `prod` and the warehouse benchmark are still open: see [Definition of done](#definition-of-done).
@@ -18,15 +20,15 @@ The daily job, with a quality gate after every layer:
 
 | # | Question | Gold table | Site page |
 |---|---|---|---|
-| Q1 | Which repos are trending? Stars in the last 7 days vs the 7 before, with a minimum volume | `mart_trending_repos` | [Trending](docs/img/site-trending.png) |
+| Q1 | Which repos are trending? Stars in the last 7 days vs the 7 before, with a minimum volume | `mart_trending_repos` | [Trending](https://serdev43-ai.github.io/gha-lakehouse/#/trending) |
 | Q2 | What is the daily activity of a repo? | `fct_repo_daily_activity` | dashboard only |
-| Q3 | How fast do projects merge pull requests? | `mart_pr_time_to_merge` | [Time to merge](docs/img/site-merge-time.png) |
+| Q3 | How fast do projects merge pull requests? | `mart_pr_time_to_merge` | [Time to merge](https://serdev43-ai.github.io/gha-lakehouse/#/merge-time) |
 | Q4 | Do contributors stay? | `mart_contributor_cohorts` | dashboard only |
-| Q5 | Which languages are growing? | `mart_language_trends` | [Languages](docs/img/site-languages.png) |
-| Q6 | Which repos have a dangerous bus factor? | `mart_bus_factor` | [Bus factor](docs/img/site-bus-factor-dark.png) |
+| Q5 | Which languages are growing? | `mart_language_trends` | [Languages](https://serdev43-ai.github.io/gha-lakehouse/#/languages) |
+| Q6 | Which repos have a dangerous bus factor? | `mart_bus_factor` | [Bus factor](https://serdev43-ai.github.io/gha-lakehouse/#/bus-factor) |
 | Q7 | How much of the activity is bots? | `mart_bot_share` | Trending, top row |
 
-The Databricks dashboard has a page for every question ([Trending](docs/img/dashboard-trending.png), [Repo drill-down](docs/img/dashboard-repo.png)). The static site is a separate export and currently shows two complete real days, 2026-01-13 and 14: all public repos, 7 060 285 events, 31.7 % of them made by bots ([overview.json](site/public/data/overview.json)). Two days are too short for Q1, Q4 and any weekly trend, and the pages say so.
+The Databricks dashboard has a page for every question ([Trending](docs/img/dashboard-trending.png), [Repo drill-down](docs/img/dashboard-repo.png)). The [static site](https://serdev43-ai.github.io/gha-lakehouse/) is a separate export and currently shows two complete real days, 2026-01-13 and 14: all public repos, 7 060 285 events, 31.7 % of them made by bots ([overview.json](site/public/data/overview.json)). Two days are too short for Q1, Q4 and any weekly trend, and the pages say so.
 
 ## Architecture
 
@@ -178,7 +180,7 @@ Done and checked locally or in CI:
 - [x] Run log, freshness, five failure drills, runbook
 - [x] Asset Bundle with dev and prod, validated offline against the CLI schema
 - [x] Dashboard definition in the bundle; every query tested on a local gold layer
-- [x] Static site with Playwright, accessibility and phone-width tests
+- [x] Static site with Playwright, accessibility and phone-width tests, [live on GitHub Pages](https://serdev43-ai.github.io/gha-lakehouse/)
 
 Done in the `dev` workspace:
 
@@ -194,7 +196,7 @@ Open:
 - [ ] Lakeflow pipelines vs jobs compared in practice
 - [ ] Benchmark on the SQL warehouse
 - [ ] Demo GIF
-- [ ] Site live on GitHub Pages with a daily refresh
+- [ ] Site data refreshed daily from Databricks
 - [ ] v1.0.0 release
 
 ## More

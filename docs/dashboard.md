@@ -71,7 +71,7 @@ gha local export-static --lake data/bench/lake
 
 **Checks.** `npm run test:e2e` opens every page in light and dark mode, runs axe on it, and checks a 360 px wide screen. Views that need weeks of history are tested with synthetic data inside the test. Lighthouse 13.9.1 against the local build, 2026-12-22, pages Trending and Bus factor: performance 100, accessibility 100, best practices 100, SEO 91.
 
-**Publishing.** [`pages.yml`](../.github/workflows/pages.yml) runs daily and on changes in `site/`. To turn it on:
-1. In the repo settings, under Pages, set the source to GitHub Actions.
-2. Set the repo variable `PAGES_ENABLED=true`. The committed snapshot is published.
-3. Later, with a workspace, set `SITE_EXPORT_ENABLED=true` and `DATABRICKS_WAREHOUSE_ID`, plus `GHA_CATALOG` and `SITE_EXPORT_ENVIRONMENT` if the data is not in `gha_dev`. An environment with required reviewers makes the daily run wait for an approval.
+**Publishing.** [`pages.yml`](../.github/workflows/pages.yml) runs daily and on changes in `site/`. The site is live since 2026-12-23: <https://serdev43-ai.github.io/gha-lakehouse/>. Setup:
+1. In the repo settings, under Pages, the source is GitHub Actions.
+2. The repo variable `PAGES_ENABLED=true` is set, so the committed snapshot is published.
+3. Still open: to publish fresh data from Databricks, set `SITE_EXPORT_ENABLED=true` and `DATABRICKS_WAREHOUSE_ID`, plus `GHA_CATALOG` and `SITE_EXPORT_ENVIRONMENT` if the data is not in `gha_dev`. An environment with required reviewers makes the daily run wait for an approval.
