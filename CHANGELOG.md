@@ -18,6 +18,7 @@
 - *(ops)* Run log, freshness view, reprocess and failure drills
 - *(dashboard)* Ai/bi dashboard as bundle resource
 - *(site)* Public static site of gold aggregates on github pages
+- *(dashboard)* Show most starred repos before the velocity baseline exists
 
 ### 🐛 Bug Fixes
 
@@ -27,6 +28,7 @@
 - *(make)* Run bundle commands through the dev container
 - *(jobs)* Make the wheel tasks run on serverless
 - *(dashboard)* Use table spec version 2
+- *(gold)* Count only loaded days as history
 
 ### 📚 Documentation
 
@@ -43,6 +45,8 @@
 - Final readme, dashboard, scale and cloud mapping
 - Regenerate changelog
 - Record the first dev deploy and the platform limits found
+- Regenerate changelog
+- Record the full-week dev run with screenshots
 
 ### ⚡ Performance
 
