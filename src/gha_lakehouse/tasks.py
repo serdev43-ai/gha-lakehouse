@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Annotated
 import typer
 
 from gha_lakehouse.ops.layout import Layout
-from gha_lakehouse.ops.run_log import TASK_SCHEMAS, tracked_task
+from gha_lakehouse.ops.run_log import TASK_SCHEMAS, list_tables, tracked_task
 
 if TYPE_CHECKING:
     from contextlib import AbstractContextManager
@@ -192,11 +192,9 @@ def maintenance(
 
     spark = _session(run_id)
     log = structlog.get_logger(__name__)
+    layout = layout_for(catalog)
     tables = [
-        f"{catalog}.{schema}.{r.tableName}"
-        for schema in MAINTAINED_SCHEMAS
-        for r in spark.sql(f"SHOW TABLES IN {catalog}.{schema}").collect()
-        if not r.isTemporary
+        t for schema in MAINTAINED_SCHEMAS for t in list_tables(spark, layout, schema, frozenset())
     ]
     with _tracked(spark, catalog, "maintenance", run_id):
         from gha_lakehouse.ops.table_layout import apply_clustering
@@ -253,6 +251,7 @@ def ops_views(
     from gha_lakehouse.ops.table_layout import apply_clustering
 
     spark = _session(run_id)
+    # The view reads bronze, silver and gold, so gha_daily runs this task after gold.
     for stmt in ops_view_statements(catalog, sla_hours):
         spark.sql(stmt)
     for stmt in apply_clustering(spark, layout_for(catalog)):  # ADR-0006
@@ -268,3 +267,14 @@ def reclassify_bots(catalog: Catalog, run_id: RunId = "") -> None:
     spark = _session(run_id)
     with _tracked(spark, catalog, "silver", run_id):
         typer.echo(f"actors newly flagged as bots: {reclassify_actors(spark, layout_for(catalog))}")
+
+
+def main() -> None:
+    """Entry point of the wheel tasks.
+
+    Typer normally ends every command with SystemExit, and a Databricks wheel task counts even
+    SystemExit(0) as a failure. So return normally on success and raise only on a non-zero code.
+    """
+    code = app(standalone_mode=False)
+    if isinstance(code, int) and code != 0:
+        raise SystemExit(code)

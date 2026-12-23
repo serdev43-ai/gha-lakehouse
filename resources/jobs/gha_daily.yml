@@ -4,7 +4,7 @@ resources:
   jobs:
     gha_daily:
       name: gha_daily_${bundle.target}
-      description: ops views | ingest check -> bronze -> dq -> silver -> dq -> gold (CDF incremental) -> dq
+      description: ingest check -> bronze -> dq -> silver -> dq -> gold (CDF incremental) -> dq | ops views
       max_concurrent_runs: 1
       queue:
         enabled: true
@@ -25,20 +25,6 @@ resources:
             dependencies:
               - ../../dist/*.whl
       tasks:
-        - task_key: ops_views
-          environment_key: default
-          python_wheel_task:
-            package_name: gha_lakehouse
-            entry_point: gha-task
-            parameters:
-              - "ops-views"
-              - "--catalog"
-              - "${var.catalog}"
-              - "--run-id"
-              - "{{job.run_id}}"
-          max_retries: 1
-          min_retry_interval_millis: 60000
-          timeout_seconds: 600
         - task_key: ingest_check
           environment_key: default
           python_wheel_task:
@@ -162,3 +148,19 @@ resources:
               - "gold"
           max_retries: 0
           timeout_seconds: 1800
+        - task_key: ops_views
+          depends_on:
+            - task_key: gold
+          environment_key: default
+          python_wheel_task:
+            package_name: gha_lakehouse
+            entry_point: gha-task
+            parameters:
+              - "ops-views"
+              - "--catalog"
+              - "${var.catalog}"
+              - "--run-id"
+              - "{{job.run_id}}"
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 600

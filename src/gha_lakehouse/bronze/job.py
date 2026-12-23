@@ -34,5 +34,6 @@ def run_bronze(spark: SparkSession, layout: Layout, raw_dir: str) -> None:
         )
     query.awaitTermination()
     progress = query.recentProgress
-    rows = sum(int(p.get("numInputRows", 0)) for p in progress) if progress else 0
+    # numInputRows can be None on serverless (seen on 2026-12-23)
+    rows = sum(int(p.get("numInputRows") or 0) for p in progress or [])
     log.info("bronze.done", target=target, rows=rows, batches=len(progress or []))

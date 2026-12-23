@@ -47,6 +47,25 @@ def read(spark: SparkSession, layout: Layout, schema: str, name: str) -> DataFra
     return spark.read.format("delta").load(layout.table(schema, name))
 
 
+def test_auto_loader_structs_are_cut_to_the_contract(spark: SparkSession) -> None:
+    """Auto Loader infers avatar_url/url/... in alphabetical order; bronze keeps the contract."""
+    from gha_lakehouse.bronze.autoloader import conform_structs, read_schema
+
+    inferred = (
+        "id string, type string, "
+        "actor struct<avatar_url:string,display_login:string,id:bigint,login:string>, "
+        "repo struct<id:bigint,name:string,url:string>, "
+        "org struct<avatar_url:string,id:bigint,login:string>, "
+        "payload string, public boolean, created_at string"
+    )
+    row = ("1", "WatchEvent", ("a", "d", 7, "l"), (9, "o/r", "u"), None, "{}", True, "t")
+    out = conform_structs(spark.createDataFrame([row], inferred))
+    assert out.dtypes == spark.createDataFrame([], read_schema()).dtypes
+    got = out.first()
+    assert got is not None
+    assert (got.actor.id, got.actor.login, got.repo.name, got.org) == (7, "l", "o/r", None)
+
+
 def test_bronze_rows_and_metadata(spark: SparkSession, lake: tuple[Layout, Path]) -> None:
     layout, _ = lake
     bronze = read(spark, layout, "bronze", "gha_events")

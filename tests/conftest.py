@@ -63,7 +63,8 @@ def spark(tmp_path_factory: pytest.TempPathFactory) -> Iterator[SparkSession]:
         .config("spark.ui.enabled", "false")
         # One JVM serves the whole suite: 1g ran out of memory, and the finished queries and
         # stages Spark keeps for its UI (even when it is disabled) only add to the heap.
-        .config("spark.driver.memory", "2g")
+        # A short Docker VM: GHA_SPARK_DRIVER_MEMORY=1g and one pytest run per file.
+        .config("spark.driver.memory", os.environ.get("GHA_SPARK_DRIVER_MEMORY", "2g"))
         .config("spark.sql.ui.retainedExecutions", "5")
         .config("spark.ui.retainedJobs", "20")
         .config("spark.ui.retainedStages", "20")

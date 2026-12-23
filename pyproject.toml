@@ -19,7 +19,7 @@ dependencies = [
 
 [project.scripts]
 gha = "gha_lakehouse.cli:app"
-gha-task = "gha_lakehouse.tasks:app"
+gha-task = "gha_lakehouse.tasks:main"
 
 [dependency-groups]
 # Spark is provided by the Databricks runtime; locally it is a dev/test dependency only.

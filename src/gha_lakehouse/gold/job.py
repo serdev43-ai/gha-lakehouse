@@ -32,7 +32,7 @@ from gha_lakehouse.gold.cdf import (
     table_exists,
 )
 from gha_lakehouse.gold.marts import MartConfig
-from gha_lakehouse.ops.layout import Layout
+from gha_lakehouse.ops.layout import Layout, sql_str
 from gha_lakehouse.silver.merge import merge_into
 
 if TYPE_CHECKING:
@@ -89,7 +89,7 @@ def _write(df: DataFrame, target: str, *, replace_where: str | None = None) -> N
     w.saveAsTable(target)
     doc = TABLE_DOCS.get(target.rsplit(".", 1)[-1])
     if doc:
-        df.sparkSession.sql(f"COMMENT ON TABLE {target} IS '{doc}'")
+        df.sparkSession.sql(f"COMMENT ON TABLE {target} IS {sql_str(doc)}")
 
 
 def _in_list(col: str, values: frozenset[date]) -> str:

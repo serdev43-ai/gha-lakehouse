@@ -120,9 +120,11 @@ def process_silver_batch(
     return stats
 
 
-def _batch_fn(spark: SparkSession, layout: Layout) -> Callable[[DataFrame, int], None]:
+def _batch_fn(layout: Layout) -> Callable[[DataFrame, int], None]:
+    """No session in the closure: Spark Connect (serverless) pickles this function."""
+
     def fn(df: DataFrame, batch_id: int) -> None:
-        process_silver_batch(spark, df, layout, batch_id)
+        process_silver_batch(df.sparkSession, df, layout, batch_id)
 
     return fn
 
@@ -141,7 +143,7 @@ def run_silver(
         reader = reader.option("maxFilesPerTrigger", int(max_files_per_trigger))
     stream = reader.load(bronze) if layout.lake_root else reader.table(bronze)
     query = (
-        stream.writeStream.foreachBatch(_batch_fn(spark, layout))
+        stream.writeStream.foreachBatch(_batch_fn(layout))
         .option("checkpointLocation", layout.checkpoint("silver"))
         .trigger(availableNow=True)
         .start()

@@ -44,3 +44,20 @@ def test_ops_view_statements() -> None:
     create_runs, view = ops_view_statements("gha_prod")
     assert create_runs.startswith("CREATE TABLE IF NOT EXISTS gha_prod.ops.job_runs (")
     assert view.startswith("CREATE OR REPLACE VIEW gha_prod.ops.v_freshness COMMENT")
+
+
+def test_list_tables_asks_for_tables_only_and_skips_the_log_itself() -> None:
+    """A view such as ops.v_freshness has no Delta history; reading it broke the run log."""
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from gha_lakehouse.ops.run_log import list_tables
+
+    spark = MagicMock()
+    spark.sql.return_value.collect.return_value = [
+        SimpleNamespace(table_name=t) for t in ("dq_results", "job_runs")
+    ]
+    layout = Layout(catalog="gha_dev")
+    assert list_tables(spark, layout, "ops") == ["gha_dev.ops.dq_results"]
+    assert "table_type IN ('MANAGED', 'EXTERNAL')" in spark.sql.call_args.args[0]
+    assert len(list_tables(spark, layout, "ops", frozenset())) == 2

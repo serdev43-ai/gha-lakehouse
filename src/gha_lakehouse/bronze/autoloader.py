@@ -18,8 +18,13 @@ if TYPE_CHECKING:
     from pyspark.sql.streaming.query import StreamingQuery
     from pyspark.sql.types import StructType
 
-# Hints for Auto Loader: keep ids/timestamps as text in bronze and the polymorphic payload raw.
-SCHEMA_HINTS = "id STRING, payload STRING, created_at STRING"
+# Hints for Auto Loader: keep ids/timestamps as text in bronze and the polymorphic payload raw, and
+# make sure every contracted field exists even when the sampled files lack it (e.g. no org event).
+SCHEMA_HINTS = (
+    "id STRING, type STRING, payload STRING, public BOOLEAN, created_at STRING, "
+    "actor.id BIGINT, actor.login STRING, actor.display_login STRING, "
+    "repo.id BIGINT, repo.name STRING, org.id BIGINT, org.login STRING"
+)
 HOUR_FROM_PATH = r"(\d{4}-\d{2}-\d{2}-\d{1,2})\.json\.gz$"
 
 BRONZE_COLUMNS = [
@@ -72,6 +77,22 @@ def read_schema() -> StructType:
     )
 
 
+def conform_structs(df: DataFrame) -> DataFrame:
+    """Pure: cut actor/repo/org to the fields of `read_schema`, in its order.
+
+    Auto Loader infers every nested field (avatar_url, gravatar_id, url). Struct hints would push
+    those into `_rescued_data` on every row, so they are inferred and dropped here instead.
+    """
+    from pyspark.sql import functions as F
+    from pyspark.sql.types import StructType
+
+    for f in read_schema().fields:
+        if isinstance(f.dataType, StructType):
+            fields = [F.col(f.name)[n.name].cast(n.dataType).alias(n.name) for n in f.dataType]
+            df = df.withColumn(f.name, F.when(F.col(f.name).isNotNull(), F.struct(*fields)))
+    return df
+
+
 def with_ingest_metadata(df: DataFrame) -> DataFrame:
     """Pure: add lineage columns from the file `_metadata` column and select bronze columns."""
     from pyspark.sql import functions as F
@@ -101,8 +122,8 @@ def read_local_stream(spark: SparkSession, raw_dir: str) -> DataFrame:
 
 
 def read_autoloader_stream(spark: SparkSession, raw_dir: str, schema_location: str) -> DataFrame:
-    """Databricks Auto Loader reader (Phase 3, verified on Free Edition before use)."""
-    return (
+    """Databricks Auto Loader reader (verified on Free Edition, 2026-12-23)."""
+    stream = (
         spark.readStream.format("cloudFiles")
         .option("cloudFiles.format", "json")
         .option("cloudFiles.schemaLocation", schema_location)
@@ -114,6 +135,7 @@ def read_autoloader_stream(spark: SparkSession, raw_dir: str, schema_location: s
         .load(raw_dir)
         .select("*", "_metadata")
     )
+    return conform_structs(stream)
 
 
 def write_bronze_available_now(

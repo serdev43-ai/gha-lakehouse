@@ -33,3 +33,8 @@ class Layout:
         if not self.checkpoint_root:
             raise ValueError("checkpoint_root is required on Databricks")
         return f"{self.checkpoint_root.rstrip('/')}/{name}"
+
+
+def sql_str(value: str) -> str:
+    """A SQL string literal: quotes and backslashes escaped."""
+    return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"

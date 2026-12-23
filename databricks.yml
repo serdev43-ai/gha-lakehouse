@@ -4,6 +4,10 @@ bundle:
   name: gha_lakehouse
   databricks_cli_version: ">= 1.32.0"
 
+experimental:
+  # development mode prefixes schema names (dev_<user>_bronze); the code addresses <catalog>.<schema>
+  skip_name_prefix_for_schema: true
+
 include:
   - resources/*.yml
   - resources/jobs/*.yml
@@ -45,9 +49,6 @@ targets:
   dev:
     mode: development
     default: true
-    presets:
-      # plain schema names inside the per-target catalog: the code addresses <catalog>.<schema>.<t>
-      name_prefix: ""
     variables:
       catalog: gha_dev
 

@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 import structlog
 
-from gha_lakehouse.ops.layout import Layout
+from gha_lakehouse.ops.layout import Layout, sql_str
 
 if TYPE_CHECKING:
     from pyspark.sql import SparkSession
@@ -72,7 +72,10 @@ def commit_totals(per_table: Mapping[str, Sequence[Mapping[str, str]]]) -> Commi
     return CommitTotals(changed, commits, rows, size)
 
 
-def list_tables(spark: SparkSession, layout: Layout, schema: str) -> list[str]:
+def list_tables(
+    spark: SparkSession, layout: Layout, schema: str, skip: frozenset[str] = NOT_TRACKED
+) -> list[str]:
+    """Delta tables of a schema, without views and without the names in `skip`."""
     if layout.lake_root:
         root = Path(layout.lake_root) / schema
         if not root.is_dir():
@@ -80,14 +83,16 @@ def list_tables(spark: SparkSession, layout: Layout, schema: str) -> list[str]:
         return [
             layout.table(schema, p.name)
             for p in sorted(root.iterdir())
-            if (p / "_delta_log").is_dir() and p.name not in NOT_TRACKED
+            if (p / "_delta_log").is_dir() and p.name not in skip
         ]
-    rows = spark.sql(f"SHOW TABLES IN {layout.catalog}.{schema}").collect()
-    return [
-        layout.table(schema, r.tableName)
-        for r in rows
-        if not r.isTemporary and r.tableName not in NOT_TRACKED
-    ]
+    # Not SHOW TABLES: it lists views too, and a view (ops.v_freshness) has no Delta history. Not
+    # SHOW VIEWS: Databricks refuses it for a schema outside the current catalog.
+    rows = spark.sql(
+        f"SELECT table_name FROM {layout.catalog}.information_schema.tables "
+        f"WHERE table_schema = '{schema}' AND table_type IN ('MANAGED', 'EXTERNAL') "
+        "ORDER BY table_name"
+    ).collect()
+    return [layout.table(schema, r.table_name) for r in rows if r.table_name not in skip]
 
 
 def _versions(spark: SparkSession, tables: Sequence[str]) -> dict[str, int]:
@@ -124,7 +129,8 @@ def write_job_run(spark: SparkSession, layout: Layout, row: tuple[object, ...]) 
         return
     if not table_exists(spark, target):
         spark.sql(
-            f"CREATE TABLE IF NOT EXISTS {target} ({JOB_RUNS_DDL}) COMMENT '{JOB_RUNS_COMMENT}'"
+            f"CREATE TABLE IF NOT EXISTS {target} ({JOB_RUNS_DDL}) "
+            f"COMMENT {sql_str(JOB_RUNS_COMMENT)}"
         )
     df.write.mode("append").saveAsTable(target)
 
@@ -236,7 +242,7 @@ def ops_view_statements(catalog: str, sla_hours: int = 26) -> list[str]:
     layout = Layout(catalog=catalog)
     return [
         f"CREATE TABLE IF NOT EXISTS {job_runs_table(layout)} ({JOB_RUNS_DDL}) "
-        f"COMMENT '{JOB_RUNS_COMMENT}'",
+        f"COMMENT {sql_str(JOB_RUNS_COMMENT)}",
         f"CREATE OR REPLACE VIEW {catalog}.ops.v_freshness "
         f"COMMENT 'Newest event and newest successful load per layer vs a {int(sla_hours)} h SLA' "
         f"AS {freshness_sql(layout, sla_hours)}",

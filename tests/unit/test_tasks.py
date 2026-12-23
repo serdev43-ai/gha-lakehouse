@@ -69,3 +69,45 @@ def test_ensure_catalog_is_idempotent() -> None:
     assert ensure_catalog(w, "gha_dev") is True
     w.catalogs.create.assert_called_once()
     assert w.catalogs.create.call_args.kwargs["name"] == "gha_dev"
+
+
+def test_main_returns_normally_on_success(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A Databricks wheel task counts even SystemExit(0) as a failure."""
+    from gha_lakehouse import tasks
+
+    monkeypatch.setattr("sys.argv", ["gha-task", "--help"])
+    tasks.main()
+
+
+def test_main_fails_the_task_on_a_non_zero_exit(monkeypatch: pytest.MonkeyPatch) -> None:
+    import typer
+
+    from gha_lakehouse import tasks
+
+    failing = typer.Typer()
+
+    @failing.command()
+    def boom() -> None:
+        raise typer.Exit(1)
+
+    monkeypatch.setattr(tasks, "app", failing)
+    monkeypatch.setattr("sys.argv", ["gha-task"])
+    with pytest.raises(SystemExit) as exc:
+        tasks.main()
+    assert exc.value.code == 1
+
+
+def test_sql_comments_are_escaped() -> None:
+    from gha_lakehouse.ops.layout import sql_str
+    from gha_lakehouse.ops.run_log import ops_view_statements
+
+    assert sql_str(r"task's \ x") == r"'task\'s \\ x'"
+    assert r"of the task\'s tables" in ops_view_statements("gha_dev")[0]
+
+
+def test_silver_batch_function_holds_no_spark_session() -> None:
+    """Spark Connect pickles the foreachBatch function; a captured session cannot be pickled."""
+    from gha_lakehouse.silver.job import _batch_fn
+
+    fn = _batch_fn(layout_for("gha_dev"))
+    assert fn.__code__.co_freevars == ("layout",)

@@ -121,7 +121,7 @@ def test_wheel_contains_entry_point_and_contracts(tmp_path: Path) -> None:
     assert "gha_lakehouse/quality/contracts/silver.events_core.yml" in names
     assert "gha_lakehouse/silver/seeds/known_bots.csv" in names
     entry = next(n for n in names if n.endswith("entry_points.txt"))
-    assert "gha-task = gha_lakehouse.tasks:app" in zipfile.ZipFile(wheel).read(entry).decode()
+    assert "gha-task = gha_lakehouse.tasks:main" in zipfile.ZipFile(wheel).read(entry).decode()
 
 
 def test_schema_rejects_a_misspelled_field(bundle_schema: dict[str, Any]) -> None:
@@ -137,3 +137,9 @@ def test_schema_rejects_a_misspelled_field(bundle_schema: dict[str, Any]) -> Non
     del task["max_retry"]
     task["timeout_seconds"] = "one hour"  # neither an int nor a ${...} reference
     assert list(v.iter_errors(doc))
+
+
+def test_development_mode_keeps_plain_schema_names() -> None:
+    """The code addresses <catalog>.<schema>; an empty presets.name_prefix is ignored by the CLI."""
+    bundle = yaml.safe_load((ROOT / "databricks.yml").read_text())
+    assert bundle["experimental"]["skip_name_prefix_for_schema"] is True
