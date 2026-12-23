@@ -47,6 +47,8 @@
 - Record the first dev deploy and the platform limits found
 - Regenerate changelog
 - Record the full-week dev run with screenshots
+- Regenerate changelog
+- Link the live site
 
 ### ⚡ Performance
 
