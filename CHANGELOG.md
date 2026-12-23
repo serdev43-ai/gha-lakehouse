@@ -23,6 +23,10 @@
 
 - *(gold)* Recompute dates of every silver change, typed tables included
 - *(silver)* Bot rules v2 for automation accounts without [bot]
+- *(site)* Commit the data snapshot, ignore only the top-level data folder
+- *(make)* Run bundle commands through the dev container
+- *(jobs)* Make the wheel tasks run on serverless
+- *(dashboard)* Use table spec version 2
 
 ### 📚 Documentation
 
@@ -37,6 +41,8 @@
 - *(adr)* 0007 deployment and auth, 0008 orchestration choices
 - Failure drills, observability and phase 8 status
 - Final readme, dashboard, scale and cloud mapping
+- Regenerate changelog
+- Record the first dev deploy and the platform limits found
 
 ### ⚡ Performance
 
