@@ -211,7 +211,8 @@ def field_filter(x: int, y: int, width: int, dataset: str, column: str, title: s
 
 
 DAY = ("event_date", "temporal", "Day")
-WEEK = ("week", "temporal", "Week")
+# Weekly charts are bars on a categorical axis: a line through a single week is one invisible dot.
+WEEK = ("week", "categorical", "Week")
 
 PAGES: dict[str, list[Widget]] = {
     "Overview": [
@@ -254,9 +255,36 @@ PAGES: dict[str, list[Widget]] = {
             0,
             0,
             3,
-            10,
+            9,
+            "trending_top_starred",
+            "Most starred repos, last 7 days",
+            [
+                ("repo_name", "Repo", "string"),
+                ("stars", "Stars", "integer"),
+                ("forks", "Forks", "integer"),
+                ("prs_opened", "PRs opened", "integer"),
+                ("issues_opened", "Issues opened", "integer"),
+            ],
+        ),
+        chart(
+            "line",
+            3,
+            0,
+            3,
+            9,
+            "trending_daily_stars",
+            "Daily stars of the top 8",
+            DAY,
+            ("stars", "Stars"),
+            color="repo_name",
+        ),
+        table(
+            0,
+            9,
+            6,
+            7,
             "trending_repos",
-            "Q1: star velocity, last 7 days vs the 7 before",
+            "Q1: star velocity, last 7 days vs the 7 before (needs 35 days of data)",
             [
                 ("rank", "#", "integer"),
                 ("repo_name", "Repo", "string"),
@@ -265,18 +293,6 @@ PAGES: dict[str, list[Widget]] = {
                 ("velocity", "Velocity", "integer"),
                 ("z_score", "z-score", "float"),
             ],
-        ),
-        chart(
-            "line",
-            3,
-            0,
-            3,
-            10,
-            "trending_daily_stars",
-            "Daily stars of the top 8",
-            DAY,
-            ("stars", "Stars"),
-            color="repo_name",
         ),
     ],
     "Repo drill-down": [
@@ -304,7 +320,7 @@ PAGES: dict[str, list[Widget]] = {
     ],
     "PR health": [
         chart(
-            "line",
+            "bar",
             0,
             0,
             3,
@@ -315,7 +331,7 @@ PAGES: dict[str, list[Widget]] = {
             ("median_hours", "Hours"),
         ),
         chart(
-            "line",
+            "bar",
             3,
             0,
             3,
@@ -368,7 +384,7 @@ PAGES: dict[str, list[Widget]] = {
     ],
     "Languages": [
         chart(
-            "line",
+            "bar",
             0,
             0,
             6,

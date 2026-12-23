@@ -63,12 +63,17 @@
     {
       "name": "trending_daily_stars",
       "displayName": "trending_daily_stars",
-      "query": "-- Trending page (Q1): daily stars of the current top 8, for the line chart next to the table.\nWITH top AS (\n  SELECT repo_id\n  FROM gold.mart_trending_repos\n  WHERE as_of_date = (SELECT max(as_of_date) FROM gold.mart_trending_repos) AND `rank` <= 8\n)\nSELECT r.repo_name, f.event_date, f.stars\nFROM gold.fct_repo_daily_activity AS f\nJOIN top AS t ON t.repo_id = f.repo_id\nJOIN gold.dim_repo AS r ON r.repo_id = f.repo_id AND r.is_current\nORDER BY r.repo_name, f.event_date"
+      "query": "-- Trending page: daily stars of the 8 most starred repos of the last 7 loaded days. Every repo gets\n-- a row for every day: without the zeros a line chart draws a slope across the missing days.\nWITH recent AS (\n  SELECT f.repo_id, f.event_date, f.stars\n  FROM gold.fct_repo_daily_activity AS f\n  WHERE f.event_date > (SELECT date_sub(max(event_date), 7) FROM gold.fct_repo_daily_activity)\n),\ntop AS (\n  SELECT repo_id, sum(stars) AS stars_7d\n  FROM recent\n  GROUP BY repo_id\n  HAVING sum(stars) > 0\n  ORDER BY stars_7d DESC, repo_id\n  LIMIT 8\n),\ndays AS (\n  SELECT DISTINCT event_date FROM recent\n)\nSELECT r.repo_name, d.event_date, coalesce(s.stars, 0) AS stars\nFROM top AS t\nCROSS JOIN days AS d\nJOIN gold.dim_repo AS r ON r.repo_id = t.repo_id AND r.is_current\nLEFT JOIN recent AS s ON s.repo_id = t.repo_id AND s.event_date = d.event_date\nORDER BY r.repo_name, d.event_date"
     },
     {
       "name": "trending_repos",
       "displayName": "trending_repos",
       "query": "-- Trending page (Q1): the latest as_of_date of the mart. Empty until the window has 34 days of history.\nSELECT\n  t.`rank`,\n  r.repo_name,\n  t.as_of_date,\n  t.stars_7d,\n  t.stars_prev_7d,\n  t.velocity,\n  t.growth_ratio,\n  t.z_score\nFROM gold.mart_trending_repos AS t\nJOIN gold.dim_repo AS r ON r.repo_id = t.repo_id AND r.is_current\nWHERE t.as_of_date = (SELECT max(as_of_date) FROM gold.mart_trending_repos)\n  AND t.`rank` <= 50\nORDER BY t.`rank`"
+    },
+    {
+      "name": "trending_top_starred",
+      "displayName": "trending_top_starred",
+      "query": "-- Trending page: most starred repos of the last 7 loaded days. Needs no baseline, so the page is\n-- useful before the velocity ranking (trending_repos.sql) has 34 days of history.\nWITH recent AS (\n  SELECT f.*\n  FROM gold.fct_repo_daily_activity AS f\n  WHERE f.event_date > (SELECT date_sub(max(event_date), 7) FROM gold.fct_repo_daily_activity)\n)\nSELECT\n  r.repo_name,\n  sum(f.stars) AS stars,\n  sum(f.forks) AS forks,\n  sum(f.prs_opened) AS prs_opened,\n  sum(f.issues_opened) AS issues_opened\nFROM recent AS f\nJOIN gold.dim_repo AS r ON r.repo_id = f.repo_id AND r.is_current\nGROUP BY f.repo_id, r.repo_name\nHAVING sum(f.stars) > 0\nORDER BY stars DESC, r.repo_name\nLIMIT 50"
     }
   ],
   "pages": [
@@ -454,6 +459,179 @@
               {
                 "name": "main_query",
                 "query": {
+                  "datasetName": "trending_top_starred",
+                  "fields": [
+                    {
+                      "name": "repo_name",
+                      "expression": "`repo_name`"
+                    },
+                    {
+                      "name": "stars",
+                      "expression": "`stars`"
+                    },
+                    {
+                      "name": "forks",
+                      "expression": "`forks`"
+                    },
+                    {
+                      "name": "prs_opened",
+                      "expression": "`prs_opened`"
+                    },
+                    {
+                      "name": "issues_opened",
+                      "expression": "`issues_opened`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "repo_name",
+                    "displayName": "Repo"
+                  },
+                  {
+                    "fieldName": "stars",
+                    "displayName": "Stars",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "forks",
+                    "displayName": "Forks",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "prs_opened",
+                    "displayName": "PRs opened",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "issues_opened",
+                    "displayName": "Issues opened",
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Most starred repos, last 7 days"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "fb7d6ef4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "trending_daily_stars",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    },
+                    {
+                      "name": "sum(stars)",
+                      "expression": "SUM(`stars`)"
+                    },
+                    {
+                      "name": "repo_name",
+                      "expression": "`repo_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "event_date",
+                  "scale": {
+                    "type": "temporal"
+                  },
+                  "displayName": "Day",
+                  "axis": {
+                    "title": "Day"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(stars)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Stars",
+                  "axis": {
+                    "title": "Stars"
+                  }
+                },
+                "color": {
+                  "fieldName": "repo_name",
+                  "scale": {
+                    "type": "categorical"
+                  },
+                  "displayName": "repo_name"
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Daily stars of the top 8"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "cb98cfbd",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
                   "datasetName": "trending_repos",
                   "fields": [
                     {
@@ -553,86 +731,15 @@
               },
               "frame": {
                 "showTitle": true,
-                "title": "Q1: star velocity, last 7 days vs the 7 before"
+                "title": "Q1: star velocity, last 7 days vs the 7 before (needs 35 days of data)"
               }
             }
           },
           "position": {
             "x": 0,
-            "y": 0,
-            "width": 3,
-            "height": 10
-          }
-        },
-        {
-          "widget": {
-            "name": "fb7d6ef4",
-            "queries": [
-              {
-                "name": "main_query",
-                "query": {
-                  "datasetName": "trending_daily_stars",
-                  "fields": [
-                    {
-                      "name": "event_date",
-                      "expression": "`event_date`"
-                    },
-                    {
-                      "name": "sum(stars)",
-                      "expression": "SUM(`stars`)"
-                    },
-                    {
-                      "name": "repo_name",
-                      "expression": "`repo_name`"
-                    }
-                  ],
-                  "disaggregated": false
-                }
-              }
-            ],
-            "spec": {
-              "version": 3,
-              "widgetType": "line",
-              "encodings": {
-                "x": {
-                  "fieldName": "event_date",
-                  "scale": {
-                    "type": "temporal"
-                  },
-                  "displayName": "Day",
-                  "axis": {
-                    "title": "Day"
-                  }
-                },
-                "y": {
-                  "fieldName": "sum(stars)",
-                  "scale": {
-                    "type": "quantitative"
-                  },
-                  "displayName": "Stars",
-                  "axis": {
-                    "title": "Stars"
-                  }
-                },
-                "color": {
-                  "fieldName": "repo_name",
-                  "scale": {
-                    "type": "categorical"
-                  },
-                  "displayName": "repo_name"
-                }
-              },
-              "frame": {
-                "showTitle": true,
-                "title": "Daily stars of the top 8"
-              }
-            }
-          },
-          "position": {
-            "x": 3,
-            "y": 0,
-            "width": 3,
-            "height": 10
+            "y": 9,
+            "width": 6,
+            "height": 7
           }
         }
       ]
@@ -1038,12 +1145,12 @@
             ],
             "spec": {
               "version": 3,
-              "widgetType": "line",
+              "widgetType": "bar",
               "encodings": {
                 "x": {
                   "fieldName": "week",
                   "scale": {
-                    "type": "temporal"
+                    "type": "categorical"
                   },
                   "displayName": "Week",
                   "axis": {
@@ -1103,12 +1210,12 @@
             ],
             "spec": {
               "version": 3,
-              "widgetType": "line",
+              "widgetType": "bar",
               "encodings": {
                 "x": {
                   "fieldName": "week",
                   "scale": {
-                    "type": "temporal"
+                    "type": "categorical"
                   },
                   "displayName": "Week",
                   "axis": {
@@ -1438,12 +1545,12 @@
             ],
             "spec": {
               "version": 3,
-              "widgetType": "line",
+              "widgetType": "bar",
               "encodings": {
                 "x": {
                   "fieldName": "week",
                   "scale": {
-                    "type": "temporal"
+                    "type": "categorical"
                   },
                   "displayName": "Week",
                   "axis": {
