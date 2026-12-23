@@ -1,7 +1,7 @@
 # ADR-0007: Deployment as code: one Asset Bundle, one catalog per target, PAT auth
 
-- **Status:** proposed. Written and checked offline; the workspace-side items marked **verify** wait for a Free Edition workspace.
-- **Date:** 2026-12-20
+- **Status:** accepted for `dev`, deployed to a Free Edition workspace on 2026-12-23. `prod` and the CI deploy are not tried yet.
+- **Date:** 2026-12-20, updated 2026-12-23
 
 ## Context
 
@@ -20,13 +20,15 @@ Constraints:
    `gha_benchmark` arrives in Phase 8 and the dashboard in Phase 9. Tasks are `python_wheel_task`s that call the `gha-task` entry point of the wheel the bundle builds (`artifacts`: `uv build --wheel`, `dynamic_version: true`). They run on serverless environment version 6, the latest in the docs (2026-12-09), set by the variable `environment_version`.
 2. **One catalog per target** (`gha_dev`, `gha_prod`) rather than schema prefixes.
    - The same code and contracts work in both targets.
-   - `dev` sets `presets.name_prefix: ""` so the development-mode prefix does not rename the schemas.
+   - `experimental.skip_name_prefix_for_schema: true` keeps development mode from renaming the schemas. An empty
+     `presets.name_prefix` does not: CLI 1.32.0 treats it as unset (`dev_<user>_bronze`, seen on 2026-12-23).
    - Development mode still pauses schedules and marks resources as development.
    - The catalog itself is created before deploy by `gha ensure-catalog` (databricks-sdk, idempotent). Bundles manage what is inside it.
-   - **Verify** that Free Edition allows `CREATE CATALOG` without a custom storage location. If not: use the workspace's default catalog with schema prefixes per target, which needs a `schema_prefix` setting in `Layout`.
+   - Free Edition uses Default Storage: the catalogs API refuses to create a catalog (`InvalidState`), but `CREATE CATALOG` on the SQL warehouse works. `ensure-catalog` tries the API and falls back to SQL.
 3. **Auth: a short-lived PAT** stored as `DATABRICKS_TOKEN` in the GitHub Environments `dev` and `prod`, together with `DATABRICKS_HOST` and `ALERT_EMAIL`.
    - OAuth M2M needs a service principal, and GitHub OIDC federation needs an account-level federation policy. Neither is documented for Free Edition, which has no account console. **Verify** in the workspace (Settings → Identity and access) before adopting either.
    - Rotation: create a PAT with the shortest practical lifetime (≤ 30 days), update both environment secrets, revoke the old one. A calendar reminder lives with the owner.
+   - Local deploys need no token: `databricks auth login` (OAuth in the browser) works on Free Edition and was used for the first `dev` deploy.
 4. **`run_as` in prod** is the deploying user (`${workspace.current_user.userName}`), with `CAN_MANAGE` for that user. Without service principals there is no other identity to run as.
 5. **GitHub Actions** (`.github/workflows/deploy.yml`):
    - a push to `main` deploys `dev`;
@@ -47,9 +49,7 @@ Constraints:
 - Every Databricks object of this project is in git. Anything found in the workspace that is not in the bundle is drift: check it with `databricks jobs list` after the first deploy.
 - The prod jobs stop if the owner's user is removed or the PAT expires. Expiry shows up as a failed scheduled run and email. Rotation is documented above.
 - Open items need the workspace:
-  - `CREATE CATALOG` on Free Edition;
-  - whether the bundle can create schemas and volumes there;
-  - `bundle validate`/`deploy` for both targets, and that a second deploy is a no-op;
-  - the run links.
+  - `bundle deploy` for `prod`;
+  - the deploy workflow with a real token.
 
   They are tracked in [free-edition-limits.md](../free-edition-limits.md).

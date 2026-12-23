@@ -4,7 +4,7 @@
 
 A medallion lakehouse that turns the public GitHub event history ([GH Archive](https://www.gharchive.org/)) into a star schema answering seven questions about open-source projects. It is built for **Databricks Free Edition** (Unity Catalog, Delta Lake, Auto Loader, Lakeflow Jobs, Asset Bundles), runs locally in Docker with the same transforms, and costs **$0**.
 
-> **Where it stands.** The whole pipeline runs locally on real data: ingestion, bronze, silver, gold, data quality, failure drills, export and site. The Databricks side (bundle, jobs, dashboard, warehouse benchmark) is written and validated offline, but **has not run in a workspace yet**. What is open is listed in [Definition of done](#definition-of-done).
+> **Where it stands.** The whole pipeline runs locally on real data: ingestion, bronze, silver, gold, data quality, failure drills, export and site. The bundle is deployed to a **`dev` workspace on Databricks Free Edition**, where the daily job ran end to end on 5 real hours at a 5 % sample: 34 857 events in bronze and the same number in silver, no blocking check failed, 7 min 25 s. The 90-day backfill, `prod` and the warehouse benchmark are still open. What is open is listed in [Definition of done](#definition-of-done).
 
 ![Static site: how long pull requests stay open before the merge](docs/img/site-merge-time.png)
 
@@ -50,7 +50,7 @@ flowchart TD
 | Lakeflow Jobs, Asset Bundles | daily DAG, backfill, maintenance, dashboard | everything in git, two targets ([ADR-0008](docs/adr/0008-orchestration.md)) |
 | AI/BI dashboard | seven pages, one per question group and data quality | generated from [`sql/dashboard/`](sql/dashboard/) ([docs](docs/dashboard.md)) |
 
-Ingestion is planned from GitHub Actions rather than from inside Databricks, because Free Edition restricts outbound internet. The final decision waits for a probe in the workspace ([ADR-0001](docs/adr/0001-ingestion-location.md)).
+Ingestion runs outside Databricks (GitHub Actions, or the same command locally). A probe showed that serverless can reach GH Archive, but downloading there would spend the daily compute quota and depend on an unpublished allowlist ([ADR-0001](docs/adr/0001-ingestion-location.md)).
 
 ## Data model
 
@@ -176,19 +176,25 @@ Done and checked locally or in CI:
 - [x] Dashboard definition in the bundle; every query tested on a local gold layer
 - [x] Static site with Playwright, accessibility and phone-width tests
 
-Open, waiting for a Databricks workspace or a repo setting:
+Done in the `dev` workspace:
 
-- [ ] Direct-download probe, then ADR-0001; Free Edition limits tried
-- [ ] First deploy to dev and prod; Auto Loader and jobs run in the workspace
+- [x] Direct-download probe and ADR-0001; most Free Edition limits tried ([list](docs/free-edition-limits.md))
+- [x] Deploy to `dev`; Auto Loader and `gha_daily` ran, and a rerun added no rows
+- [x] Dashboard opened, all seven pages work
+
+Open:
+
+- [ ] Deploy to `prod`, and CD from GitHub Actions
+
 - [ ] Backfill of the 90-day window
 - [ ] Lakeflow pipelines vs jobs compared in practice
 - [ ] Benchmark on the SQL warehouse
-- [ ] Dashboard opened in the workspace; screenshots, GIF and lineage
+- [ ] Dashboard screenshots, GIF and lineage, once there is more than one day of data
 - [ ] Site live on GitHub Pages with a daily refresh
 - [ ] v1.0.0 release
 
 ## More
 
-- **Decisions:** [0001 ingestion location](docs/adr/0001-ingestion-location.md) (proposed) · [0002 sampling](docs/adr/0002-sampling-strategy.md) · [0004 silver](docs/adr/0004-silver-modeling.md) · [0005 gold](docs/adr/0005-gold-modeling.md) · [0006 table layout](docs/adr/0006-table-layout.md) · [0007 deployment](docs/adr/0007-deployment-and-auth.md) · [0008 orchestration](docs/adr/0008-orchestration.md)
+- **Decisions:** [0001 ingestion location](docs/adr/0001-ingestion-location.md) · [0002 sampling](docs/adr/0002-sampling-strategy.md) · [0004 silver](docs/adr/0004-silver-modeling.md) · [0005 gold](docs/adr/0005-gold-modeling.md) · [0006 table layout](docs/adr/0006-table-layout.md) · [0007 deployment](docs/adr/0007-deployment-and-auth.md) · [0008 orchestration](docs/adr/0008-orchestration.md)
 - **Changes:** [CHANGELOG.md](CHANGELOG.md)
 - **License:** [MIT](LICENSE)

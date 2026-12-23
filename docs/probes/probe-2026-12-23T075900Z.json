@@ -1,0 +1,94 @@
+{
+  "started_at": "2026-12-23T07:58:28Z",
+  "runtime": {
+    "ok": true,
+    "result": {
+      "python": "3.11.10",
+      "platform": "Linux-6.1.193-244.421.amzn2023.aarch64-aarch64-with-glibc2.35",
+      "spark": "4.2.0"
+    },
+    "seconds": 5.71
+  },
+  "requests_head": {
+    "ok": true,
+    "result": {
+      "status": 200,
+      "content_length": "83156149",
+      "etag": "\"b7f3df72ae1205bbddf544076b228638\"",
+      "last_modified": "Mon, 01 Jan 2024 16:05:22 GMT"
+    },
+    "seconds": 0.42
+  },
+  "requests_get_1mb": {
+    "ok": true,
+    "result": {
+      "status": 200,
+      "bytes_read": 1048576
+    },
+    "seconds": 0.57
+  },
+  "curl_head": {
+    "ok": true,
+    "result": {
+      "returncode": 0,
+      "stdout_head": "HTTP/2 200 \ndate: Wed, 23 Dec 2026 07:58:36 GMT\ncontent-type: application/gzip\ncontent-length: 83156149\nx-guploader-uploadid: AEM5jnHgXHy60Sk22-sAotUCsWbqol8rq_1C1VLRZzDT7tNiNH8hOmbtSXtWJKfakxGO5PC5MRX5W8E\nexpires: Wed, 23 Dec 2026 08:58:34 GMT\ncache-control: public, max-age=14400\nlast-modified: Mon",
+      "stderr": ""
+    },
+    "seconds": 0.24
+  },
+  "spark_read_url": {
+    "ok": false,
+    "error_type": "UnsupportedOperationException",
+    "error": "[FAILED_READ_FILE.UNSUPPORTED_FILE_SYSTEM] Error while reading file https://data.gharchive.org/2024-01-01-15.json.gz. The file system org.apache.hadoop.fs.http.HttpsFileSystem hasn't implemented listStatus. SQLSTATE: KD001\n\nJVM stacktrace:\norg.apache.spark.SparkUnsupportedOperationException\n\tat org.apache.spark.sql.execution.datasources.InMemoryFileIndex$.listFiles(InMemoryFileIndex.scala:625)\n\tat org.apache.spark.sql.execution.datasources.InMemoryFileIndex$.listLeafFiles(InMemoryFileIndex.scala:654)\n\tat org.apache.spark.sql.execution.datasources.InMemoryFileIndex$.$anonfun$bulkListLeafFiles$5",
+    "trace_tail": [
+      "\tat scala.util.Using$.resource(Using.scala:296)",
+      "\tat com.databricks.unity.HandleImpl.runWithAndClose(UCSHandle.scala:146)",
+      "\tat org.apache.spark.sql.connect.execution.ExecuteThreadRunner$ExecutionThread.run(ExecuteThreadRunner.scala:661)"
+    ],
+    "seconds": 2.56
+  },
+  "pypi_simple": {
+    "ok": true,
+    "result": {
+      "status": 200
+    },
+    "seconds": 0.07
+  },
+  "pip_download": {
+    "ok": true,
+    "result": {
+      "returncode": 0,
+      "stderr_tail": "\n\u001b[1m[\u001b[0m\u001b[34;49mnotice\u001b[0m\u001b[1;39;49m]\u001b[0m\u001b[39;49m A new release of pip is available: \u001b[0m\u001b[31;49m24.2\u001b[0m\u001b[39;49m -> \u001b[0m\u001b[32;49m26.3.1\u001b[0m\n\u001b[1m[\u001b[0m\u001b[34;49mnotice\u001b[0m\u001b[1;39;49m]\u001b[0m\u001b[39;49m To update, run: \u001b[0m\u001b[32;49mpip install --upgrade pip\u001b[0m\n"
+    },
+    "seconds": 1.49
+  },
+  "github_api": {
+    "ok": true,
+    "result": {
+      "status": 200
+    },
+    "seconds": 0.05
+  },
+  "unity_catalog": {
+    "ok": true,
+    "result": {
+      "current_catalog": "workspace",
+      "catalogs": [
+        "gha_dev",
+        "samples",
+        "system",
+        "workspace"
+      ],
+      "create_catalog": "ok",
+      "create_volume": "ok",
+      "drop_catalog": "ok"
+    },
+    "seconds": 6.69
+  },
+  "finished_at": "2026-12-23T07:58:47Z",
+  "_job": {
+    "run_id": 370174220746598,
+    "state": "RunResultState.SUCCESS",
+    "wall_seconds": 43.5
+  }
+}

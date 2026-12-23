@@ -1,7 +1,7 @@
 # ADR-0008: Orchestration: Lakeflow Jobs triggered by GitHub Actions, DQ tasks as gates
 
-- **Status:** proposed. The DAG is defined and tested offline; trigger behaviour is still to verify on Free Edition.
-- **Date:** 2026-12-20
+- **Status:** accepted. `gha_daily` ran in the `dev` workspace on 2026-12-23; triggers are still to verify.
+- **Date:** 2026-12-20, updated 2026-12-23
 
 ## Context
 
@@ -10,7 +10,7 @@ Data arrives as hour files that GitHub Actions uploads to a Volume (ADR-0001). T
 ## Decisions
 
 1. **Lakeflow Jobs**, defined in the bundle (`resources/jobs/`):
-   - `gha_daily`: `ingest_check → bronze → dq_bronze → silver → dq_silver → gold → dq_gold`.
+   - `gha_daily`: `ingest_check → bronze → dq_bronze → silver → dq_silver → gold → dq_gold`, and `ops_views` after `gold`, because the freshness view reads all three layers.
    - `gha_backfill`: the same chain for a `[start, end)` parameter pair, with a full gold rebuild and DQ freshness measured against `end`. `ingest_check --fail-on-gaps` stops it before any compute if hours are missing.
    - `gha_maintenance`: weekly `OPTIMIZE`, `VACUUM RETAIN 168 HOURS` and `ANALYZE`. The 168 hours keep the 7-day RESTORE window of the [runbook](../runbook.md), and `maintenance_statements` refuses anything shorter.
 2. **Gates:**
@@ -52,7 +52,7 @@ Airflow triggers the bundle-deployed job, and the gates stay inside it. The othe
 - The GitHub Actions trigger needs a Databricks token in the `prod` environment (ADR-0007).
 - Behaviours to verify on Free Edition:
   - queueing;
-  - `{{job.run_id}}` / `{{job.parameters.*}}` substitution in wheel parameters;
+  - `{{job.parameters.*}}` substitution in wheel parameters (`{{job.run_id}}` works);
   - a file-arrival trigger.
 
   Results go to [free-edition-limits.md](../free-edition-limits.md).

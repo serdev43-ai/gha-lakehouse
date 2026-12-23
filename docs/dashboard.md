@@ -28,7 +28,9 @@ The spec asks for datasets on gold only. Freshness and data quality are about th
 - the committed JSON matches the SQL, and no widgets overlap (`test_export.py`);
 - the resource YAML matches the CLI schema (`make bundle-check`).
 
-**What is not tested yet:** how the widgets render. The JSON follows an exported dashboard from [databricks/bundle-examples](https://github.com/databricks/bundle-examples), which has no line chart and no heatmap, so check those two types first after a deploy. If a widget needs fixing, fix it in the UI, export it with `databricks bundle generate dashboard --resource oss_ecosystem`, and port the change to `dashboard.py`.
+**Checked in the workspace (2026-12-23, 5 hours of data):** all seven pages open and every query runs. Counters, bars, lines, the heatmap, tables and the repo filter render. Tables need spec version 2: a version 1 table deploys without an error and then shows "Visualization has no fields selected". With one day of data a line chart is a single point, so trends still have to be looked at after the backfill. Picking a value in the repo filter was not tried.
+
+If a widget needs fixing, fix it in the UI, export it with `databricks bundle generate dashboard --resource oss_ecosystem`, and port the change to `dashboard.py`.
 
 The warehouse is looked up by name, `Serverless Starter Warehouse`. If it has another name, set `BUNDLE_VAR_warehouse_id`.
 
