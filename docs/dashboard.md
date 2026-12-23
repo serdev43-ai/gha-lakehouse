@@ -14,7 +14,7 @@ Both read gold through SQL files in git. The files name tables as `<schema>.<tab
 | Page | Answers |
 |---|---|
 | Overview | events and bot share per day (Q7), freshness per layer |
-| Trending | Q1, with daily stars of the top 8 |
+| Trending | most starred repos of the last 7 days with daily stars, and Q1 |
 | Repo drill-down | Q2, filter over the 500 most active repos |
 | PR health | Q3 |
 | Contributors | Q4 cohort heatmap, Q6 watchlist |
@@ -28,7 +28,20 @@ The spec asks for datasets on gold only. Freshness and data quality are about th
 - the committed JSON matches the SQL, and no widgets overlap (`test_export.py`);
 - the resource YAML matches the CLI schema (`make bundle-check`).
 
-**Checked in the workspace (2026-12-23, 5 hours of data):** all seven pages open and every query runs. Counters, bars, lines, the heatmap, tables and the repo filter render. Tables need spec version 2: a version 1 table deploys without an error and then shows "Visualization has no fields selected". With one day of data a line chart is a single point, so trends still have to be looked at after the backfill. Picking a value in the repo filter was not tried.
+**Checked in the workspace (2026-12-23, seven days of data):**
+- all seven pages open and every query runs;
+- the repo filter works: the pushes, merged PRs and stars of one repo match a direct query on gold for all seven days;
+- tables need spec version 2. A version 1 table deploys without an error and then shows "Visualization has no fields selected";
+- weekly charts are bars, because a line through a single week is one invisible dot;
+- short numbers ("1.1M") follow the browser language, and a `format` in the widget spec did not change that. The screenshots were taken with an English locale.
+
+The velocity table on the Trending page stays empty until 35 days are loaded. The most starred repos above it need no history.
+
+![Trending page](img/dashboard-trending.png)
+
+Lineage, recorded by Unity Catalog without any setup:
+
+![Lineage of fct_repo_daily_activity](img/lineage.png)
 
 If a widget needs fixing, fix it in the UI, export it with `databricks bundle generate dashboard --resource oss_ecosystem`, and port the change to `dashboard.py`.
 

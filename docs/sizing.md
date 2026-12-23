@@ -97,6 +97,8 @@ Ingestion always downloads the full hour (81.5 GB for the window) and samples lo
 | Measure | Method | Value |
 |---|---|---|
 | `gha_daily`, first full run (2026-12-23; 5 hours in silver and gold, 1 new hour in bronze) | job run: wall time, execution time per task | 445 s wall; bronze 42 s, silver 116 s, gold 98 s, three DQ tasks 117 s |
+| Ingest of 163 hours, 24.0 M source events -> 1 064 134 sampled rows, 250 MB (2026-12-23, laptop -> Volume, 4 parallel) | `gha ingest range`, wall time | 429 s, 0 failed hours |
+| `gha_daily` on that week (163 new hours) | job run: wall time, execution time per task | 562 s wall; bronze 53 s, silver 147 s, gold 129 s, three DQ tasks 138 s |
 | Compute to bronze + silver 1 hour (5 %) | `system.billing.usage` (readable, but empty an hour after the first run) | **X** |
 | Daily quota | not published. Observe when compute stops | **X** |
 | Max hours/day we can process | quota / per-hour cost | **X** |

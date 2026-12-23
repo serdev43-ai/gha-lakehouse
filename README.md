@@ -4,9 +4,13 @@
 
 A medallion lakehouse that turns the public GitHub event history ([GH Archive](https://www.gharchive.org/)) into a star schema answering seven questions about open-source projects. It is built for **Databricks Free Edition** (Unity Catalog, Delta Lake, Auto Loader, Lakeflow Jobs, Asset Bundles), runs locally in Docker with the same transforms, and costs **$0**.
 
-> **Where it stands.** The whole pipeline runs locally on real data: ingestion, bronze, silver, gold, data quality, failure drills, export and site. The bundle is deployed to a **`dev` workspace on Databricks Free Edition**, where the daily job ran end to end on 5 real hours at a 5 % sample: 34 857 events in bronze and the same number in silver, no blocking check failed, 7 min 25 s. The 90-day backfill, `prod` and the warehouse benchmark are still open. What is open is listed in [Definition of done](#definition-of-done).
+> **Where it stands.** The pipeline runs on **Databricks Free Edition** (`dev`): one full week of GitHub, 12–18 January 2026, at a 5 % sample. That is 1 098 991 events, the same number in bronze, silver and gold, with all 61 blocking checks passed. The run that added 163 of the 168 hours took 9 min 22 s. The 90-day backfill, `prod` and the warehouse benchmark are still open: see [Definition of done](#definition-of-done).
 
-![Static site: how long pull requests stay open before the merge](docs/img/site-merge-time.png)
+![Databricks dashboard: one repository, day by day](docs/img/dashboard-repo.png)
+
+The daily job, with a quality gate after every layer:
+
+![Lakeflow job run: eight tasks, all succeeded](docs/img/job-run.png)
 
 ## Who uses this data and why
 
@@ -22,7 +26,7 @@ A medallion lakehouse that turns the public GitHub event history ([GH Archive](h
 | Q6 | Which repos have a dangerous bus factor? | `mart_bus_factor` | [Bus factor](docs/img/site-bus-factor-dark.png) |
 | Q7 | How much of the activity is bots? | `mart_bot_share` | Trending, top row |
 
-The site currently shows two complete real days, 2026-01-13 and 14: all public repos, 7 060 285 events, 31.7 % of them made by bots ([overview.json](site/public/data/overview.json)). Two days are too short for Q1, Q4 and any weekly trend, and the pages say so.
+The Databricks dashboard has a page for every question ([Trending](docs/img/dashboard-trending.png), [Repo drill-down](docs/img/dashboard-repo.png)). The static site is a separate export and currently shows two complete real days, 2026-01-13 and 14: all public repos, 7 060 285 events, 31.7 % of them made by bots ([overview.json](site/public/data/overview.json)). Two days are too short for Q1, Q4 and any weekly trend, and the pages say so.
 
 ## Architecture
 
@@ -42,7 +46,7 @@ flowchart TD
 
 | Databricks feature | Used for | Why |
 |---|---|---|
-| Unity Catalog, Volumes | one catalog per target, landing files, checkpoints | dev/prod isolation without separate workspaces ([ADR-0007](docs/adr/0007-deployment-and-auth.md)) |
+| Unity Catalog, Volumes | one catalog per target, landing files, checkpoints, [lineage](docs/img/lineage.png) | dev/prod isolation without separate workspaces ([ADR-0007](docs/adr/0007-deployment-and-auth.md)) |
 | Auto Loader | landing → bronze | picks up only new files; unknown fields go to `_rescued_data` |
 | Delta MERGE, Change Data Feed | silver dedup, incremental gold | reruns change nothing; gold recomputes only the affected days |
 | Time travel, RESTORE | recovery from bad writes | measured in the [failure drills](docs/runbook.md#failure-drills-phase-8) |
@@ -91,7 +95,7 @@ The site, with the data committed in the repo (Node 22.12 or newer):
 cd site && npm ci && npm run dev
 ```
 
-With a Free Edition workspace and a token in `.env` (see [.env.example](.env.example)):
+With a Free Edition workspace, sign in once with `databricks auth login` inside the container (`make sh`), or put a token in `.env` (see [.env.example](.env.example)). Then:
 
 ```bash
 make deploy-dev                                        # catalog, schemas, volumes, jobs, dashboard
@@ -180,16 +184,16 @@ Done in the `dev` workspace:
 
 - [x] Direct-download probe and ADR-0001; most Free Edition limits tried ([list](docs/free-edition-limits.md))
 - [x] Deploy to `dev`; Auto Loader and `gha_daily` ran, and a rerun added no rows
-- [x] Dashboard opened, all seven pages work
+- [x] One full week (168 hours) loaded and processed
+- [x] Dashboard with daily trends and a working repo filter; screenshots and lineage
 
 Open:
 
 - [ ] Deploy to `prod`, and CD from GitHub Actions
-
 - [ ] Backfill of the 90-day window
 - [ ] Lakeflow pipelines vs jobs compared in practice
 - [ ] Benchmark on the SQL warehouse
-- [ ] Dashboard screenshots, GIF and lineage, once there is more than one day of data
+- [ ] Demo GIF
 - [ ] Site live on GitHub Pages with a daily refresh
 - [ ] v1.0.0 release
 
