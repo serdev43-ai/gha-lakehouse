@@ -79,7 +79,7 @@
         {
           "widget": {
             "name": "0503b054",
-            "textbox_spec": "# OSS Ecosystem Pulse\nGitHub public events (GH Archive), repo-hash sample. Human metrics exclude bots; the sample percent is in the project README."
+            "textbox_spec": "GitHub public events (GH Archive), repo-hash sample. Human metrics exclude bots; the sample percent is in the project README."
           },
           "position": {
             "x": 0,
@@ -192,7 +192,14 @@
               "encodings": {
                 "value": {
                   "fieldName": "value",
-                  "displayName": "Bot share"
+                  "displayName": "Bot share",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
                 }
               },
               "frame": {
@@ -377,94 +384,50 @@
               }
             ],
             "spec": {
-              "version": 1,
+              "version": 2,
               "widgetType": "table",
               "encodings": {
                 "columns": [
                   {
                     "fieldName": "layer",
-                    "displayName": "Layer",
-                    "title": "Layer",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100000,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Layer"
                   },
                   {
                     "fieldName": "max_event_time",
-                    "displayName": "Newest event",
-                    "title": "Newest event",
-                    "type": "date",
-                    "displayAs": "datetime",
-                    "alignContent": "left",
-                    "order": 100001,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "dateTimeFormat": "YYYY-MM-DD"
+                    "displayName": "Newest event"
                   },
                   {
                     "fieldName": "last_success",
-                    "displayName": "Last successful load",
-                    "title": "Last successful load",
-                    "type": "date",
-                    "displayAs": "datetime",
-                    "alignContent": "left",
-                    "order": 100002,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "dateTimeFormat": "YYYY-MM-DD"
+                    "displayName": "Last successful load"
                   },
                   {
                     "fieldName": "load_lag_hours",
                     "displayName": "Load lag, h",
-                    "title": "Load lag, h",
-                    "type": "float",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100003,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0.00"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   },
                   {
                     "fieldName": "sla_hours",
                     "displayName": "SLA, h",
-                    "title": "SLA, h",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100004,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "is_stale",
-                    "displayName": "Stale",
-                    "title": "Stale",
-                    "type": "boolean",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100005,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false
+                    "displayName": "Stale"
                   }
                 ]
               },
-              "invisibleColumns": [],
-              "allowHTMLByDefault": false,
-              "itemsPerPage": 25,
-              "paginationSize": "default",
-              "condensed": true,
-              "withRowNumber": false,
               "frame": {
                 "showTitle": true,
                 "title": "Freshness per layer"
@@ -523,95 +486,71 @@
               }
             ],
             "spec": {
-              "version": 1,
+              "version": 2,
               "widgetType": "table",
               "encodings": {
                 "columns": [
                   {
                     "fieldName": "rank",
                     "displayName": "#",
-                    "title": "#",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100000,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "repo_name",
-                    "displayName": "Repo",
-                    "title": "Repo",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100001,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Repo"
                   },
                   {
                     "fieldName": "stars_7d",
                     "displayName": "Stars 7d",
-                    "title": "Stars 7d",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100002,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "stars_prev_7d",
                     "displayName": "Previous 7d",
-                    "title": "Previous 7d",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100003,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "velocity",
                     "displayName": "Velocity",
-                    "title": "Velocity",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100004,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "z_score",
                     "displayName": "z-score",
-                    "title": "z-score",
-                    "type": "float",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100005,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0.00"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   }
                 ]
               },
-              "invisibleColumns": [],
-              "allowHTMLByDefault": false,
-              "itemsPerPage": 25,
-              "paginationSize": "default",
-              "condensed": true,
-              "withRowNumber": false,
               "frame": {
                 "showTitle": true,
                 "title": "Q1: star velocity, last 7 days vs the 7 before"
@@ -987,108 +926,75 @@
               }
             ],
             "spec": {
-              "version": 1,
+              "version": 2,
               "widgetType": "table",
               "encodings": {
                 "columns": [
                   {
                     "fieldName": "repo_name",
-                    "displayName": "Repo",
-                    "title": "Repo",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100000,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Repo"
                   },
                   {
                     "fieldName": "event_date",
-                    "displayName": "Day",
-                    "title": "Day",
-                    "type": "date",
-                    "displayAs": "datetime",
-                    "alignContent": "left",
-                    "order": 100001,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "dateTimeFormat": "YYYY-MM-DD"
+                    "displayName": "Day"
                   },
                   {
                     "fieldName": "prs_opened",
                     "displayName": "PRs opened",
-                    "title": "PRs opened",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100002,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "issues_opened",
                     "displayName": "Issues opened",
-                    "title": "Issues opened",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100003,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "issues_closed",
                     "displayName": "Issues closed",
-                    "title": "Issues closed",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100004,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "forks",
                     "displayName": "Forks",
-                    "title": "Forks",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100005,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "unique_human_actors",
                     "displayName": "People",
-                    "title": "People",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100006,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   }
                 ]
               },
-              "invisibleColumns": [],
-              "allowHTMLByDefault": false,
-              "itemsPerPage": 25,
-              "paginationSize": "default",
-              "condensed": true,
-              "withRowNumber": false,
               "frame": {
                 "showTitle": true,
                 "title": "Daily activity"
@@ -1269,69 +1175,49 @@
               }
             ],
             "spec": {
-              "version": 1,
+              "version": 2,
               "widgetType": "table",
               "encodings": {
                 "columns": [
                   {
                     "fieldName": "repo_name",
-                    "displayName": "Repo",
-                    "title": "Repo",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100000,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Repo"
                   },
                   {
                     "fieldName": "n_merged",
                     "displayName": "Merged PRs",
-                    "title": "Merged PRs",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100001,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "median_hours",
                     "displayName": "Median, h",
-                    "title": "Median, h",
-                    "type": "float",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100002,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0.00"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   },
                   {
                     "fieldName": "p90_hours",
                     "displayName": "p90, h",
-                    "title": "p90, h",
-                    "type": "float",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100003,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0.00"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   }
                 ]
               },
-              "invisibleColumns": [],
-              "allowHTMLByDefault": false,
-              "itemsPerPage": 25,
-              "paginationSize": "default",
-              "condensed": true,
-              "withRowNumber": false,
               "frame": {
                 "showTitle": true,
                 "title": "Repos with 10+ merged PRs in the latest week"
@@ -1451,82 +1337,60 @@
               }
             ],
             "spec": {
-              "version": 1,
+              "version": 2,
               "widgetType": "table",
               "encodings": {
                 "columns": [
                   {
                     "fieldName": "repo_name",
-                    "displayName": "Repo",
-                    "title": "Repo",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100000,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Repo"
                   },
                   {
                     "fieldName": "bus_factor",
                     "displayName": "Bus factor",
-                    "title": "Bus factor",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100001,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "top_contributor_share",
                     "displayName": "Top contributor share",
-                    "title": "Top contributor share",
-                    "type": "float",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100002,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0.00"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   },
                   {
                     "fieldName": "human_contributors",
                     "displayName": "People",
-                    "title": "People",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100003,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "contributions",
                     "displayName": "Contributions",
-                    "title": "Contributions",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100004,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   }
                 ]
               },
-              "invisibleColumns": [],
-              "allowHTMLByDefault": false,
-              "itemsPerPage": 25,
-              "paginationSize": "default",
-              "condensed": true,
-              "withRowNumber": false,
               "frame": {
                 "showTitle": true,
                 "title": "Q6: active repos where one or two people do half of the work"
@@ -1656,95 +1520,64 @@
               }
             ],
             "spec": {
-              "version": 1,
+              "version": 2,
               "widgetType": "table",
               "encodings": {
                 "columns": [
                   {
                     "fieldName": "week",
-                    "displayName": "Week",
-                    "title": "Week",
-                    "type": "date",
-                    "displayAs": "datetime",
-                    "alignContent": "left",
-                    "order": 100000,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "dateTimeFormat": "YYYY-MM-DD"
+                    "displayName": "Week"
                   },
                   {
                     "fieldName": "language",
-                    "displayName": "Language",
-                    "title": "Language",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100001,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Language"
                   },
                   {
                     "fieldName": "events",
                     "displayName": "Human events",
-                    "title": "Human events",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100002,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "repos",
                     "displayName": "Repos",
-                    "title": "Repos",
-                    "type": "integer",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100003,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
                   },
                   {
                     "fieldName": "share_of_known",
                     "displayName": "Share",
-                    "title": "Share",
-                    "type": "float",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100004,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0.00"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   },
                   {
                     "fieldName": "known_share",
                     "displayName": "Known share",
-                    "title": "Known share",
-                    "type": "float",
-                    "displayAs": "number",
-                    "alignContent": "right",
-                    "order": 100005,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": false,
-                    "numberFormat": "0,0.00"
+                    "format": {
+                      "type": "number",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 2
+                      }
+                    }
                   }
                 ]
               },
-              "invisibleColumns": [],
-              "allowHTMLByDefault": false,
-              "itemsPerPage": 25,
-              "paginationSize": "default",
-              "condensed": true,
-              "withRowNumber": false,
               "frame": {
                 "showTitle": true,
                 "title": "Weekly numbers (known share = how much activity has a language at all)"
@@ -1935,78 +1768,32 @@
               }
             ],
             "spec": {
-              "version": 1,
+              "version": 2,
               "widgetType": "table",
               "encodings": {
                 "columns": [
                   {
                     "fieldName": "layer",
-                    "displayName": "Layer",
-                    "title": "Layer",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100000,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Layer"
                   },
                   {
                     "fieldName": "table",
-                    "displayName": "Table",
-                    "title": "Table",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100001,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Table"
                   },
                   {
                     "fieldName": "check",
-                    "displayName": "Check",
-                    "title": "Check",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100002,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Check"
                   },
                   {
                     "fieldName": "severity",
-                    "displayName": "Severity",
-                    "title": "Severity",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100003,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Severity"
                   },
                   {
                     "fieldName": "details",
-                    "displayName": "Details",
-                    "title": "Details",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100004,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Details"
                   }
                 ]
               },
-              "invisibleColumns": [],
-              "allowHTMLByDefault": false,
-              "itemsPerPage": 25,
-              "paginationSize": "default",
-              "condensed": true,
-              "withRowNumber": false,
               "frame": {
                 "showTitle": true,
                 "title": "Failed checks of the latest run"
@@ -2039,30 +1826,16 @@
               }
             ],
             "spec": {
-              "version": 1,
+              "version": 2,
               "widgetType": "table",
               "encodings": {
                 "columns": [
                   {
                     "fieldName": "missing_hour",
-                    "displayName": "Hour",
-                    "title": "Hour",
-                    "type": "string",
-                    "displayAs": "string",
-                    "alignContent": "left",
-                    "order": 100000,
-                    "visible": true,
-                    "allowHTML": false,
-                    "allowSearch": true
+                    "displayName": "Hour"
                   }
                 ]
               },
-              "invisibleColumns": [],
-              "allowHTMLByDefault": false,
-              "itemsPerPage": 25,
-              "paginationSize": "default",
-              "condensed": true,
-              "withRowNumber": false,
               "frame": {
                 "showTitle": true,
                 "title": "Missing hours"

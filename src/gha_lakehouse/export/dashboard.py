@@ -16,7 +16,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-TITLE = "OSS Ecosystem Pulse"
 GRID_COLUMNS = 6
 BLUE = "#257de0"
 ORANGE = "#f47230"
@@ -62,11 +61,16 @@ def text(x: int, y: int, width: int, height: int, markdown: str) -> Widget:
     return Widget(x, y, width, height, {"textbox_spec": markdown})
 
 
-def counter(x: int, y: int, dataset: str, expr: str, title: str, width: int = 2) -> Widget:
+def counter(
+    x: int, y: int, dataset: str, expr: str, title: str, width: int = 2, percent: bool = False
+) -> Widget:
+    value: Json = {"fieldName": "value", "displayName": title}
+    if percent:
+        value["format"] = _number("number-percent", 1)
     spec = {
         "version": 2,
         "widgetType": "counter",
-        "encodings": {"value": {"fieldName": "value", "displayName": title}},
+        "encodings": {"value": value},
         "frame": {"showTitle": True, "title": title},
     }
     body = {"queries": _query(dataset, [("value", expr)], raw=False), "spec": spec}
@@ -145,7 +149,11 @@ def heatmap(
     )
 
 
-NUMBER_FORMATS = {"integer": "0,0", "float": "0,0.00"}
+DECIMALS = {"integer": 0, "float": 2}
+
+
+def _number(kind: str, places: int) -> Json:
+    return {"type": kind, "decimalPlaces": {"type": "max", "places": places}}
 
 
 def table(
@@ -157,37 +165,20 @@ def table(
     title: str,
     columns: Sequence[tuple[str, str, str]],
 ) -> Widget:
-    """columns = (column, header, type) with type string | integer | float | date | boolean."""
+    """columns = (column, header, type) with type string | integer | float | date | boolean.
+
+    Spec version 2: a version 1 table deploys but renders "Visualization has no fields selected".
+    """
     cols: list[Json] = []
-    for i, (name, header, typ) in enumerate(columns):
-        numeric = typ in NUMBER_FORMATS
-        col: Json = {
-            "fieldName": name,
-            "displayName": header,
-            "title": header,
-            "type": typ,
-            "displayAs": "number" if numeric else ("datetime" if typ == "date" else "string"),
-            "alignContent": "right" if numeric else "left",
-            "order": 100000 + i,
-            "visible": True,
-            "allowHTML": False,
-            "allowSearch": typ == "string",
-        }
-        if numeric:
-            col["numberFormat"] = NUMBER_FORMATS[typ]
-        if typ == "date":
-            col["dateTimeFormat"] = "YYYY-MM-DD"
+    for name, header, typ in columns:
+        col: Json = {"fieldName": name, "displayName": header}
+        if typ in DECIMALS:
+            col["format"] = _number("number", DECIMALS[typ])
         cols.append(col)
     spec = {
-        "version": 1,
+        "version": 2,
         "widgetType": "table",
         "encodings": {"columns": cols},
-        "invisibleColumns": [],
-        "allowHTMLByDefault": False,
-        "itemsPerPage": 25,
-        "paginationSize": "default",
-        "condensed": True,
-        "withRowNumber": False,
         "frame": {"showTitle": True, "title": title},
     }
     fields = [(c, f"`{c}`") for c, _, _ in columns]
@@ -229,12 +220,14 @@ PAGES: dict[str, list[Widget]] = {
             0,
             6,
             1,
-            f"# {TITLE}\nGitHub public events (GH Archive), repo-hash sample. Human metrics "
+            "GitHub public events (GH Archive), repo-hash sample. Human metrics "
             "exclude bots; the sample percent is in the project README.",
         ),
         counter(0, 1, "overview_daily", "SUM(`events`)", "Events in the window"),
         counter(2, 1, "overview_daily", "MAX(`active_repos`)", "Active repos, best day"),
-        counter(4, 1, "overview_daily", "SUM(`bot_events`) / SUM(`events`)", "Bot share"),
+        counter(
+            4, 1, "overview_daily", "SUM(`bot_events`) / SUM(`events`)", "Bot share", percent=True
+        ),
         chart("line", 0, 3, 3, 6, "overview_daily", "Events per day", DAY, ("events", "Events")),
         chart(
             "line", 3, 3, 3, 6, "overview_daily", "Bot share per day", DAY, ("bot_share", "Share")
