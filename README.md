@@ -201,6 +201,6 @@ Open:
 
 ## More
 
-- **Decisions:** [0001 ingestion location](docs/adr/0001-ingestion-location.md) · [0002 sampling](docs/adr/0002-sampling-strategy.md) · [0004 silver](docs/adr/0004-silver-modeling.md) · [0005 gold](docs/adr/0005-gold-modeling.md) · [0006 table layout](docs/adr/0006-table-layout.md) · [0007 deployment](docs/adr/0007-deployment-and-auth.md) · [0008 orchestration](docs/adr/0008-orchestration.md)
+- **Decisions:** [0001 ingestion location](docs/adr/0001-ingestion-location.md) · [0002 sampling](docs/adr/0002-sampling-strategy.md) · [0003 bronze runtime](docs/adr/0003-bronze-pipeline-vs-job.md) · [0004 silver](docs/adr/0004-silver-modeling.md) · [0005 gold](docs/adr/0005-gold-modeling.md) · [0006 table layout](docs/adr/0006-table-layout.md) · [0007 deployment](docs/adr/0007-deployment-and-auth.md) · [0008 orchestration](docs/adr/0008-orchestration.md)
 - **Changes:** [CHANGELOG.md](CHANGELOG.md)
 - **License:** [MIT](LICENSE)
